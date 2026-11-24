@@ -7,4 +7,5 @@ title: Dev
 > Dashboards in development
 
 - [CO2 Equivalence Metrics](/co2-equivalence-metrics/index.html)
+- [ContrailBench v2](/bench-v2/index.html)
 

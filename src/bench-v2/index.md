@@ -17,22 +17,22 @@ title: ContrailBench v1
     }
   }
 
-  /* Curve controls: one shared grid with fixed 32px rows, so every dropdown
-     lines up exactly with the line-styling rows beside it. The .curve-group and
-     .curve-style wrappers are display: contents, which makes each dropdown form
-     and each styling row a direct grid item placed by grid-area:
-       forecast     | season | style (color + dash)
-       observations | region | opacity
+  /* Curve controls (one block per curve): one shared grid with fixed 32px
+     rows, so every dropdown lines up exactly with the line-styling rows beside
+     it. The .curve-group and .curve-style wrappers are display: contents, which
+     makes each dropdown form and each styling row a direct grid item placed by
+     grid-area:
+       forecast     | season | style (color + dash) | remove
+       observations | region | opacity              |
      Selectors are made more specific than the Observable Inputs defaults. */
   div.curve-controls {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 24px;
     grid-template-rows: repeat(2, 32px);
     grid-template-areas:
-      "forecast     season style"
-      "observations region opacity";
+      "forecast     season style   remove"
+      "observations region opacity .";
     gap: 4px 0.75rem;
-    margin: 0.5rem 0 1rem;
   }
   div.curve-controls > div.curve-group,
   div.curve-controls > div.curve-style {
@@ -55,14 +55,74 @@ title: ContrailBench v1
   /* On narrow screens, the dropdowns in two columns, styling rows full width below */
   @media (max-width: 640px) {
     div.curve-controls {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr)) 24px;
       grid-template-rows: repeat(4, 32px);
       grid-template-areas:
-        "forecast     season"
-        "observations region"
-        "style        style"
-        "opacity      opacity";
+        "forecast     season  remove"
+        "observations region  ."
+        "style        style   ."
+        "opacity      opacity .";
     }
+  }
+
+  /* List of curves: separator between curves, add button below */
+  div.curve-list {
+    margin: 0.5rem 0 0;
+  }
+  div.curve-list > div.curve-controls + div.curve-controls {
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--theme-foreground-faintest);
+  }
+  button.curve-remove {
+    grid-area: remove;
+    align-self: center;
+    justify-self: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    color: var(--theme-foreground-faint);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    transition: color 0.12s, background 0.12s;
+  }
+  button.curve-remove:hover {
+    color: var(--theme-foreground);
+    background: var(--theme-foreground-faintest);
+  }
+  /* With a single curve the remove button is hidden but keeps its column */
+  button.curve-remove[hidden] {
+    display: flex;
+    visibility: hidden;
+  }
+  button.curve-add {
+    margin: 0.75rem 0 1rem;
+    padding: 5px 13px;
+    border: 1.5px dashed var(--theme-foreground-fainter);
+    border-radius: 99px;
+    background: transparent;
+    color: var(--theme-foreground-muted);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: color 0.12s, border-color 0.12s;
+  }
+  button.curve-add:hover {
+    border-color: var(--theme-foreground-faint);
+    color: var(--theme-foreground);
+  }
+  button.curve-remove:focus-visible,
+  button.curve-add:focus-visible {
+    outline: 2px solid var(--theme-foreground);
+    outline-offset: 2px;
   }
 
   /* Line style panel: toolbar (color swatches | dash patterns) + opacity row,
@@ -212,48 +272,43 @@ const allData = await FileAttachment("benchmarks.csv").csv({ typed: true });
 
 ### `v2`
 
-<!-- Curve selectors (forecast, season, region, color) in a single row -->
+<!-- Curve controls: one row of controls per curve, with add/remove -->
 ```js
-const uniqueValues = (key) => [...new Set(allData.map((d) => d[key]))].sort();
-
-const forecastInput = Inputs.select(
-  new Map([
-    ["Contrails.org", "contrails-org"],
-    ["Google", "google"],
-  ]),
-  { value: "contrails-org" }
-);
-
-const observationsInput = Inputs.select(
-  new Map([
-    ["IAGOS", "iagos"],
-    ["GRUAN", "gruan"],
-    ["ContrailWatch", "contrailwatch"],
-  ]),
-  { value: "contrails-org" }
-);
-
-const seasonInput = Inputs.select(
-  new Map([
-    ["Annual", "annual"],
-    ["Spring", "spring"],
-    ["Summer", "summer"],
-    ["Fall", "autumn"],
-    ["Winter", "winter"],
-  ]),
-  { value: "annual" }
-);
-
-const regionInput = Inputs.select(
-  new Map([
-     ["Global", "global"],
-     ["USA", "conus"],
-  ]),
-  { value: "global" }
-);
+const FORECASTS = new Map([
+  ["Contrails.org", "contrails-org"],
+  ["Google", "google"],
+]);
+const OBSERVATIONS = new Map([
+  ["IAGOS", "iagos"],
+  ["GRUAN", "gruan"],
+  ["ContrailWatch", "contrailwatch"],
+]);
+const SEASONS = new Map([
+  ["Annual", "annual"],
+  ["Spring", "spring"],
+  ["Summer", "summer"],
+  ["Fall", "autumn"],
+  ["Winter", "winter"],
+]);
+const REGIONS = new Map([
+  ["Global", "global"],
+  ["USA", "conus"],
+]);
+const COLORS = new Map([
+  ["Black", "#161a26"],
+  ["Blue", "#1093ff"],
+  ["Orange", "#f26400"],
+]);
+// Values are SVG stroke-dasharray patterns (used with round line caps)
+const DASHES = new Map([
+  ["Solid", "none"],
+  ["Dashed", "6 5"],
+  ["Dotted", "0 5"],
+]);
+const OPACITIES = [1, 0.75, 0.5, 0.25];
 
 // Combined line-styling control: color swatches + dash-pattern buttons in one
-// toolbar, opacity slider below. Its value is { color, dash, opacity } and it
+// toolbar, opacity buttons below. Its value is { color, dash, opacity } and it
 // emits "input" events, so it works with Generators.input like a built-in input.
 function curveStyleInput({ colors, dashes, opacities, value }) {
   const state = { ...value };
@@ -312,31 +367,101 @@ function curveStyleInput({ colors, dashes, opacities, value }) {
   return root;
 }
 
-const styleInput = curveStyleInput({
-  colors: new Map([
-    ["Black", "#161a26"],
-    ["Blue", "#1093ff"],
-    ["Orange", "#f26400"],
-  ]),
-  // Values are SVG stroke-dasharray patterns (used with round line caps)
-  dashes: new Map([
-    ["Solid", "none"],
-    ["Dashed", "6 5"],
-    ["Dotted", "0 5"],
-  ]),
-  opacities: [1, 0.75, 0.5, 0.25],
-  value: { color: "#161a26", dash: "none", opacity: 1 },
-});
+// One curve's controls: four dropdowns + the line-styling control, laid out by
+// the .curve-controls grid, plus a remove button. Its value is
+// { forecast, observations, season, region, color, dash, opacity }.
+function curveControls(spec, onRemove) {
+  const inputs = {
+    forecast: Inputs.select(FORECASTS, { value: spec.forecast }),
+    observations: Inputs.select(OBSERVATIONS, { value: spec.observations }),
+    season: Inputs.select(SEASONS, { value: spec.season }),
+    region: Inputs.select(REGIONS, { value: spec.region }),
+    style: curveStyleInput({
+      colors: COLORS,
+      dashes: DASHES,
+      opacities: OPACITIES,
+      value: { color: spec.color, dash: spec.dash, opacity: spec.opacity },
+    }),
+  };
+  const removeButton = html`<button type="button" class="curve-remove"
+    title="Remove curve" aria-label="Remove curve">×</button>`;
+  removeButton.onclick = onRemove;
 
-display(html`<div class="curve-controls">
-  <div class="curve-group">${forecastInput}${observationsInput}</div><div class="curve-group">${seasonInput}${regionInput}</div>${styleInput}
-</div>`);
+  const root = html`<div class="curve-controls">
+    <div class="curve-group">${inputs.forecast}${inputs.observations}</div><div class="curve-group">${inputs.season}${inputs.region}</div>${inputs.style}${removeButton}
+  </div>`;
+  root.removeButton = removeButton;
+  Object.defineProperty(root, "value", {
+    get: () => ({
+      forecast: inputs.forecast.value,
+      observations: inputs.observations.value,
+      season: inputs.season.value,
+      region: inputs.region.value,
+      ...inputs.style.value,
+    }),
+  });
+  return root;
+}
 
-const forecast = Generators.input(forecastInput);
-const observations = Generators.input(observationsInput);
-const season = Generators.input(seasonInput);
-const region = Generators.input(regionInput);
-const curveStyle = Generators.input(styleInput);
+// List of curves with an "Add curve" button. Its value is an array of curve
+// specs. Input events from each curve's controls bubble up to the list root;
+// adding or removing a curve dispatches one explicitly.
+function curveListInput(initial) {
+  const list = html`<div class="curve-list"></div>`;
+  const addButton = html`<button type="button" class="curve-add">+ Add curve</button>`;
+  const root = html`<div>${list}${addButton}</div>`;
+
+  const refresh = () => {
+    // Keep at least one curve: hide the remove button when only one is left
+    const rows = [...list.children];
+    for (const row of rows) row.removeButton.hidden = rows.length === 1;
+    root.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  const add = (spec) => {
+    const row = curveControls(spec, () => {
+      row.remove();
+      refresh();
+    });
+    list.append(row);
+  };
+
+  addButton.onclick = () => {
+    // Start from the last curve's data selection, with the next color/dash
+    // combination so the new curve is distinguishable
+    const n = list.children.length;
+    const colors = [...COLORS.values()];
+    const dashes = [...DASHES.values()];
+    add({
+      ...list.lastElementChild?.value,
+      color: colors[n % colors.length],
+      dash: dashes[Math.floor(n / colors.length) % dashes.length],
+      opacity: 1,
+    });
+    refresh();
+  };
+
+  for (const spec of initial) add(spec);
+  refresh();
+  Object.defineProperty(root, "value", {
+    get: () => [...list.children].map((row) => row.value),
+  });
+  return root;
+}
+
+const curvesInput = curveListInput([
+  {
+    forecast: "contrails-org",
+    observations: "iagos",
+    season: "annual",
+    region: "global",
+    color: "#161a26",
+    dash: "none",
+    opacity: 1,
+  },
+]);
+display(curvesInput);
+
+const curves = Generators.input(curvesInput);
 ```
 
 <!-- Figure -->
@@ -345,12 +470,35 @@ const W = Math.min(width - 32, 760);  // subtracting padding of 2rem = 32px
 const H = Math.max(250, Math.round(W * (470 / 760)));
 const screenAngleDeg = (Math.atan2(H / 100, W / 28) * 180) / Math.PI;
 
-const curveData = allData.filter(
-  (d) =>
-    d.region === region &&
-    d.season === season &&
-    d.forecast === forecast,
-);
+// Line + dots for each curve, filtered and styled by its own controls
+const curveMarks = curves.flatMap((curve) => {
+  const data = allData.filter(
+    (d) =>
+      d.region === curve.region &&
+      d.season === curve.season &&
+      d.forecast === curve.forecast,
+  );
+  const x = (d) => d.penalty * 100;
+  const y = (d) => d[`${curve.observations}_hit_rate`] * 100;
+  return [
+    Plot.line(data, {
+      x,
+      y,
+      stroke: curve.color,
+      strokeOpacity: curve.opacity,
+      strokeWidth: 2,
+      strokeDasharray: curve.dash,
+      strokeLinecap: "round",
+    }),
+    Plot.dot(data, {
+      x,
+      y,
+      r: 4,
+      fill: curve.color,
+      fillOpacity: curve.opacity,
+    }),
+  ];
+});
 
 const marks = [
   Plot.line(
@@ -367,22 +515,7 @@ const marks = [
     rotate: -screenAngleDeg,
     textAnchor: "start",
   }),
-  Plot.line(curveData, {
-    x: (d) => d.penalty * 100,
-    y: (d) => d[`${observations}_hit_rate`] * 100,
-    stroke: curveStyle.color,
-    strokeOpacity: curveStyle.opacity,
-    strokeWidth: 2,
-    strokeDasharray: curveStyle.dash,
-    strokeLinecap: "round",
-  }),
-  Plot.dot(curveData, {
-    x: (d) => d.penalty * 100,
-    y: (d) => d[`${observations}_hit_rate`] * 100,
-    r: 4,
-    fill: curveStyle.color,
-    fillOpacity: curveStyle.opacity,
-  }),
+  ...curveMarks,
 ];
 
 const chartEl = Plot.plot({

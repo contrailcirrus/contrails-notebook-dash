@@ -31,7 +31,16 @@ const allData = await FileAttachment("benchmarks.csv").csv({ typed: true });
 <!-- Curve selectors (forecast, season, region, color) in a single row -->
 ```js
 const curveInputFactory = () => {
-    return Inputs.form({
+    // Detach this form from its container, then notify the container so the
+    // plot drops the curve. (The button's own input event fires after the form
+    // is detached, so it never reaches the container.)
+    const removeSelf = () => {
+      const container = form.parentElement;
+      form.remove();
+      container?.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+
+    const form = Inputs.form({
         
         forecast: Inputs.select(
           new Map([
@@ -97,16 +106,27 @@ const curveInputFactory = () => {
           { value: 1.0 }
         ),
 
-        remove: Inputs.button("Remove"),
+        remove: Inputs.button("Remove", { reduce: removeSelf }),
     });
+    return form;
 };
 
 ```
+<!-- Curve addition and removal -->
 ```js
-const curveInput = curveInputFactory()
-const curve = Generators.input(curveInput)
+const curveInput = document.createElement("div");
+Object.defineProperty(curveInput, "value", {
+  get: () => Array.from(curveInput.children, (el) => el.value),
+});
 
-const addInput = Inputs.button("Add");
+const addCurveInput = () => {
+  curveInput.append(curveInputFactory());
+  curveInput.dispatchEvent(new Event("input", { bubbles: true }));
+};
+addCurveInput();
+
+const curves = Generators.input(curveInput);
+const addInput = Inputs.button("Add", { reduce: addCurveInput });
 
 ```
 
@@ -116,12 +136,32 @@ const W = Math.min(width - 32, 760);  // subtracting padding of 2rem = 32px
 const H = Math.max(250, Math.round(W * (470 / 760)));
 const screenAngleDeg = (Math.atan2(H / 100, W / 28) * 180) / Math.PI;
 
-const curveData = allData.filter(
-  (d) =>
-    d.region === curve.region &&
-    d.season === curve.season &&
-    d.forecast === curve.forecast,
-);
+const curveMarks = (curve) => {
+  const curveData = allData.filter(
+    (d) =>
+      d.region === curve.region &&
+      d.season === curve.season &&
+      d.forecast === curve.forecast,
+  );
+  return [
+    Plot.line(curveData, {
+      x: (d) => d.penalty * 100,
+      y: (d) => d[`${curve.observations}_hit_rate`] * 100,
+      stroke: curve.color,
+      strokeOpacity: curve.opacity,
+      strokeWidth: 2,
+      strokeDasharray: curve.stroke,
+      strokeLinecap: "round",
+    }),
+    Plot.dot(curveData, {
+      x: (d) => d.penalty * 100,
+      y: (d) => d[`${curve.observations}_hit_rate`] * 100,
+      r: 4,
+      fill: curve.color,
+      fillOpacity: curve.opacity,
+    }),
+  ];
+};
 
 const marks = [
   Plot.line(
@@ -138,22 +178,7 @@ const marks = [
     rotate: -screenAngleDeg,
     textAnchor: "start",
   }),
-  Plot.line(curveData, {
-    x: (d) => d.penalty * 100,
-    y: (d) => d[`${curve.observations}_hit_rate`] * 100,
-    stroke: curve.color,
-    strokeOpacity: curve.opacity,
-    strokeWidth: 2,
-    strokeDasharray: curve.stroke,
-    strokeLinecap: "round",
-  }),
-  Plot.dot(curveData, {
-    x: (d) => d.penalty * 100,
-    y: (d) => d[`${curve.observations}_hit_rate`] * 100,
-    r: 4,
-    fill: curve.color,
-    fillOpacity: curve.opacity,
-  }),
+  ...curves.map(curveMarks),
 ];
 
 const chart = Plot.plot({
@@ -180,15 +205,10 @@ const chart = Plot.plot({
 
 ### `v2`
 
-<div class="grid grid-cols-2">
-  <div class="card">
-    ${curveInput}
-  </div>
-  <div class="card">
-    ${addInput}
-  </div>
+<div class="card">
+  ${curveInput}
+  ${addInput}
 </div>
-
 
 <div class="card">
   ${chart}

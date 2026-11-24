@@ -30,6 +30,28 @@ const allData = await FileAttachment("benchmarks.csv").csv({ typed: true });
 
 <!-- Curve selectors (forecast, season, region, color) in a single row -->
 ```js
+// Display label -> data value. Shared by the selectors and the chart legend.
+const FORECASTS = new Map([
+  ["Contrails.org", "contrails-org"],
+  ["Google", "google"],
+]);
+const OBSERVATIONS = new Map([
+  ["IAGOS", "iagos"],
+  ["GRUAN", "gruan"],
+  ["ContrailWatch", "contrailwatch"],
+]);
+const SEASONS = new Map([
+  ["Annual", "annual"],
+  ["Spring", "spring"],
+  ["Summer", "summer"],
+  ["Fall", "autumn"],
+  ["Winter", "winter"],
+]);
+const REGIONS = new Map([
+  ["Global", "global"],
+  ["USA", "conus"],
+]);
+
 const curveInputFactory = () => {
     // Detach this form from its container, then notify the container so the
     // plot drops the curve. (The button's own input event fires after the form
@@ -41,43 +63,10 @@ const curveInputFactory = () => {
     };
 
     const form = Inputs.form({
-        
-        forecast: Inputs.select(
-          new Map([
-            ["Contrails.org", "contrails-org"],
-            ["Google", "google"],
-          ]),
-          { value: "contrails-org" }
-        ),
-
-        observations: Inputs.select(
-          new Map([
-            ["IAGOS", "iagos"],
-            ["GRUAN", "gruan"],
-            ["ContrailWatch", "contrailwatch"],
-          ]),
-          { value: "contrails-org" }
-        ),
-        
-        season: Inputs.select(
-          new Map([
-            ["Annual", "annual"],
-            ["Spring", "spring"],
-            ["Summer", "summer"],
-            ["Fall", "autumn"],
-            ["Winter", "winter"],
-          ]),
-          { value: "annual" }
-        ),
-        
-        region: Inputs.select(
-          new Map([
-             ["Global", "global"],
-             ["USA", "conus"],
-          ]),
-          { value: "global" }
-        ),
-        
+        forecast: Inputs.select(FORECASTS, { value: "contrails-org" }),
+        observations: Inputs.select(OBSERVATIONS, { value: "contrails-org" }),
+        season: Inputs.select(SEASONS, { value: "annual" }),
+        region: Inputs.select(REGIONS, { value: "global" }),
         color: Inputs.radio(
           new Map([
             ["Black", "#161a26"],
@@ -86,7 +75,6 @@ const curveInputFactory = () => {
           ]),
           { value: "#161a26" }
         ),
-        
         stroke: Inputs.radio(
           new Map([
             ["Solid", "none"],
@@ -95,7 +83,6 @@ const curveInputFactory = () => {
           ]),
           { value: "none" }
         ),
-        
         opacity: Inputs.radio(
           new Map([
             ["1.0", 1.0],
@@ -105,7 +92,6 @@ const curveInputFactory = () => {
           ]),
           { value: 1.0 }
         ),
-
         remove: Inputs.button("Remove", { reduce: removeSelf }),
     });
     return form;
@@ -163,6 +149,27 @@ const curveMarks = (curve) => {
   ];
 };
 
+const legendMarks = (curve, i) => {
+  const y = 98 - 4 * i;
+  return [
+    Plot.line([[0.5, y], [1.5, y]], {
+      stroke: curve.color,
+      strokeOpacity: curve.opacity,
+      strokeWidth: 2,
+      strokeDasharray: curve.stroke,
+      strokeLinecap: "round",
+    }),
+    Plot.text([curve], {
+      text: [curve.forecast],
+      x: 2,
+      y: y,
+      fontSize: 13,
+      textAnchor: "start",
+    }),
+  ];
+};
+
+
 const marks = [
   Plot.line(
     [
@@ -179,6 +186,7 @@ const marks = [
     textAnchor: "start",
   }),
   ...curves.map(curveMarks),
+  ...curves.map(legendMarks),
 ];
 
 const chart = Plot.plot({

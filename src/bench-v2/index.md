@@ -30,77 +30,84 @@ const allData = await FileAttachment("benchmarks.csv").csv({ typed: true });
 
 <!-- Curve selectors (forecast, season, region, color) in a single row -->
 ```js
-const forecastInput = Inputs.select(
-  new Map([
-    ["Contrails.org", "contrails-org"],
-    ["Google", "google"],
-  ]),
-  { value: "contrails-org" }
-);
+const curveInputFactory = () => {
+    return Inputs.form({
+        
+        forecast: Inputs.select(
+          new Map([
+            ["Contrails.org", "contrails-org"],
+            ["Google", "google"],
+          ]),
+          { value: "contrails-org" }
+        ),
 
-const observationsInput = Inputs.select(
-  new Map([
-    ["IAGOS", "iagos"],
-    ["GRUAN", "gruan"],
-    ["ContrailWatch", "contrailwatch"],
-  ]),
-  { value: "contrails-org" }
-);
+        observations: Inputs.select(
+          new Map([
+            ["IAGOS", "iagos"],
+            ["GRUAN", "gruan"],
+            ["ContrailWatch", "contrailwatch"],
+          ]),
+          { value: "contrails-org" }
+        ),
+        
+        season: Inputs.select(
+          new Map([
+            ["Annual", "annual"],
+            ["Spring", "spring"],
+            ["Summer", "summer"],
+            ["Fall", "autumn"],
+            ["Winter", "winter"],
+          ]),
+          { value: "annual" }
+        ),
+        
+        region: Inputs.select(
+          new Map([
+             ["Global", "global"],
+             ["USA", "conus"],
+          ]),
+          { value: "global" }
+        ),
+        
+        color: Inputs.radio(
+          new Map([
+            ["Black", "#161a26"],
+            ["Blue", "#1093ff"],
+            ["Orange", "#f26400"],
+          ]),
+          { value: "#161a26" }
+        ),
+        
+        stroke: Inputs.radio(
+          new Map([
+            ["Solid", "none"],
+            ["Dashed", "6 5"],
+            ["Dotted", "0 5"],
+          ]),
+          { value: "none" }
+        ),
+        
+        opacity: Inputs.radio(
+          new Map([
+            ["1.0", 1.0],
+            ["0.8", 0.8],
+            ["0.6", 0.6],
+            ["0.4", 0.4],
+          ]),
+          { value: 1.0 }
+        ),
 
-const seasonInput = Inputs.select(
-  new Map([
-    ["Annual", "annual"],
-    ["Spring", "spring"],
-    ["Summer", "summer"],
-    ["Fall", "autumn"],
-    ["Winter", "winter"],
-  ]),
-  { value: "annual" }
-);
+        remove: Inputs.button("Remove"),
+    });
+};
 
-const regionInput = Inputs.select(
-  new Map([
-     ["Global", "global"],
-     ["USA", "conus"],
-  ]),
-  { value: "global" }
-);
+```
+```js
+const curveInput = curveInputFactory()
+const curve = Generators.input(curveInput)
 
-const colorInput = Inputs.radio(
-  new Map([
-    ["Black", "#161a26"],
-    ["Blue", "#1093ff"],
-    ["Orange", "#f26400"],
-  ]),
-  { value: "#161a26" }
-);
+const addInput = Inputs.button("Add");
 
-const strokeInput = Inputs.radio(
-  new Map([
-    ["Solid", "none"],
-    ["Dashed", "6 5"],
-    ["Dotted", "0 5"],
-  ]),
-  { value: "none" }
-);
-
-const opacityInput = Inputs.radio(
-  new Map([
-    ["1.0", 1.0],
-    ["0.8", 0.8],
-    ["0.6", 0.6],
-    ["0.4", 0.4],
-  ]),
-  { value: 1.0 }
-);
-
-const forecast = Generators.input(forecastInput);
-const observations = Generators.input(observationsInput);
-const season = Generators.input(seasonInput);
-const region = Generators.input(regionInput);
-const color = Generators.input(colorInput);
-const stroke = Generators.input(strokeInput);
-const opacity = Generators.input(opacityInput);
 ```
 
 <!-- Figure -->
@@ -111,9 +118,9 @@ const screenAngleDeg = (Math.atan2(H / 100, W / 28) * 180) / Math.PI;
 
 const curveData = allData.filter(
   (d) =>
-    d.region === region &&
-    d.season === season &&
-    d.forecast === forecast,
+    d.region === curve.region &&
+    d.season === curve.season &&
+    d.forecast === curve.forecast,
 );
 
 const marks = [
@@ -133,23 +140,23 @@ const marks = [
   }),
   Plot.line(curveData, {
     x: (d) => d.penalty * 100,
-    y: (d) => d[`${observations}_hit_rate`] * 100,
-    stroke: color,
-    strokeOpacity: opacity,
+    y: (d) => d[`${curve.observations}_hit_rate`] * 100,
+    stroke: curve.color,
+    strokeOpacity: curve.opacity,
     strokeWidth: 2,
-    strokeDasharray: stroke,
+    strokeDasharray: curve.stroke,
     strokeLinecap: "round",
   }),
   Plot.dot(curveData, {
     x: (d) => d.penalty * 100,
-    y: (d) => d[`${observations}_hit_rate`] * 100,
+    y: (d) => d[`${curve.observations}_hit_rate`] * 100,
     r: 4,
-    fill: color,
-    fillOpacity: opacity,
+    fill: curve.color,
+    fillOpacity: curve.opacity,
   }),
 ];
 
-const chartEl = Plot.plot({
+const chart = Plot.plot({
   className: "plot",
   width: W,
   height: H,
@@ -175,12 +182,15 @@ const chartEl = Plot.plot({
 
 <div class="grid grid-cols-2">
   <div class="card">
-    ${forecastInput}${observationsInput}${seasonInput}${regionInput}${colorInput}${strokeInput}${opacityInput}
+    ${curveInput}
+  </div>
+  <div class="card">
+    ${addInput}
   </div>
 </div>
 
 
 <div class="card">
-  ${chartEl}
+  ${chart}
 </div>
 

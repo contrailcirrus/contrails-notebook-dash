@@ -4,20 +4,7 @@ title: Oceanic Tracks
 
 <!-- Map and legend code lives in components/. Data is built by stage.py. -->
 
-<style>
-  .map-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; }
-  .map-controls button { padding: 0.3em 0.8em; margin-right: 0.5rem; background: var(--theme-background); }
-  .legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin: 0.5rem 0; font-size: 13px; }
-  .legend-group { min-width: 260px; }
-  .legend-item { display: flex; align-items: center; gap: 0.5rem; line-height: 1.6; }
-  .legend-item .muted { color: var(--theme-foreground-muted); }
-  #container { position: relative; height: 70vh; min-height: 420px; margin: 0.75rem 0; border-radius: 8px; overflow: hidden; background: #000; }
-  .label-overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-  .label-overlay span { position: absolute; left: 0; top: 0; white-space: nowrap; }
-  .track-label { font: 700 11px var(--sans-serif); text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff; }
-  .fir-label { font: 9px var(--monospace); color: rgba(0, 0, 0, 0.45); }
-  figcaption { font-size: 12px; }
-</style>
+<link rel="stylesheet" href="./components/tracks.css">
 
 ```js
 // Resize observer. Required to update parent `iframe` height dynamically.

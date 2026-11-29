@@ -81,7 +81,8 @@ export function createTracksMap(container, {mapType, land, ocean, firs}) {
     }),
   ];
 
-  function setTracks(tracks) {
+  // `background` tracks (e.g. every day of a month) are drawn faintly underneath
+  function setTracks(tracks, {background = []} = {}) {
     // Each track's ID sits just beyond its first point (the oceanic entry)
     trackLabels = tracks.map((t) => {
       const l = label("track-label", t.id, t.path[0], t.path[1]);
@@ -93,6 +94,14 @@ export function createTracksMap(container, {mapType, land, ocean, firs}) {
     deck.setProps({
       layers: [
         ...baseLayers,
+        new PathLayer({
+          id: "background-tracks",
+          data: background,
+          getPath: (t) => t.path.map(([lon, lat]) => [lon, lat, ALTITUDE]),
+          getColor: (t) => [...TRACK_STYLE[t.direction].rgb, 35],
+          getWidth: 1.5,
+          widthUnits: "pixels",
+        }),
         new PathLayer({
           id: "tracks",
           data: tracks,

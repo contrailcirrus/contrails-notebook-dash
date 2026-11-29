@@ -1,22 +1,26 @@
 """
-Stage data for the Oceanic Tracks dashboard.
+Stage data for the Oceanic Tracks dashboards.
 
-The map shows NAT-OTS tracks for 27 November 2026 (westbound day tracks and
-the following night's eastbound tracks) and PACOTS tracks for 29 November 2026.
+Builds two files from the official track messages in `data/raw/`:
+
+- `data/tracks.json`    one day, for index.md: NAT-OTS on 27 Nov, PACOTS on 29 Nov
+- `data/november.json`  every day of November 2026, for november.md
+
+A "day" D holds the tracks that serve that day's traffic: NAT westbound tracks
+valid from D 1130Z, the NAT eastbound tracks for the following night (valid from
+D+1 0100Z), and the PACOTS westbound tracks that start on D.
 
 ## Inputs (all in `data/`)
 
-- `raw/faa-nat-tracks-2026-11-27.txt`: official NAT track messages EGGX 1127/26
-  (westbound) and CZQX 1128/26 (eastbound), as served by FAA at
-  https://nms.aim.faa.gov/datanat/nat.json, recovered from Internet Archive
-  snapshots (URLs in the file header).
-- `raw/faa-kzak-pacots-tdm-2026-11-29.txt`: official Oakland (KZAK) PACOTS TDM
-  NOTAMs A5695/26 to A5700/26 (westbound tracks), from FAA NOTAM Search.
-- `raw/flycharts-2026-11-29.json`: tracks scraped from flycharts.app, used only
-  for PACOTS eastbound tracks (issued by Fukuoka, not available from FAA). These
-  are marked `verified: false`.
-- `fixes.json`: named fixes resolved to coordinates from FAA CIFP cycle 2612 and
-  the UK and Ireland AIP ENR 4.4 (AIRAC 26 Nov 2026).
+- `raw/faa-nat-tracks-2026-11.txt`: Shanwick (EGGX) and Gander (CZQX) NAT track
+  messages, from FAA's feed at nms.aim.faa.gov via Internet Archive snapshots.
+- `raw/faa-kzak-pacots-2026-11.txt`: Oakland (KZAK) PACOTS track NOTAMs from the
+  FAA NOTAM Search archive. These are westbound only.
+- `raw/flycharts-2026-11-29.json`: tracks scraped from flycharts.app. Used only
+  for PACOTS eastbound on 29 Nov (issued by Fukuoka, not available from FAA), and
+  marked `verified: false`.
+- `fixes.json`: named fixes resolved from FAA CIFP cycle 2612 and the UK and
+  Ireland AIP ENR 4.4 (AIRAC 26 Nov 2026).
 
 ## Run
 
@@ -25,107 +29,123 @@ From this directory (standard library only):
 ```bash
 $ python3 stage.py
 ```
-
-Writes `data/tracks.json`.
 """
 
 import json
 import re
+from datetime import date, timedelta
 from pathlib import Path
 
-HERE = Path(__file__).parent
-DATA = HERE / "data"
+DATA = Path(__file__).parent / "data"
 RAW = DATA / "raw"
 
-NAT_COORD = re.compile(r"^(\d{2})(30)?/(\d{2})$")  # 65/30, 6230/10
+NAT_COORD = re.compile(r"^(\d{2})(30)?/(\d{2})$")  # 65/30 = 65N 30W, 6230/10 = 62.5N 10W
 PAC_COORD = re.compile(r"^(\d{2})N(\d{2,3})([EW])$")  # 42N160E
 MONTHS = {m: i + 1 for i, m in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split())}
 
 
-def parse_token(tok):
-    """Return [lon, lat] for a lat/lon route token, or None for a named fix."""
-    m = NAT_COORD.match(tok)
-    if m:
-        lat = int(m[1]) + (0.5 if m[2] else 0)
-        return [-float(m[3]), lat]
-    m = PAC_COORD.match(tok)
-    if m:
-        lon = float(m[2]) * (-1 if m[3] == "W" else 1)
-        if lon == 180:
-            lon = 180.0 if m[3] == "E" else -180.0
-        return [lon, float(m[1])]
-    return None
-
-
-def nat_time(year, mon, dd, hhmm):
-    return f"{year}-{MONTHS[mon]:02d}-{int(dd):02d}T{hhmm[:2]}:{hhmm[2:]}Z"
+# ----- Reading the track messages -----
 
 
 def parse_nat_messages(text, year=2026):
-    """Return NAT tracks from FAA NAT track message text."""
+    """Return NAT tracks from FAA NAT track message text.
+
+    Each message part starts with "EGGX1127/26 (issued ...)", then a validity
+    line like "NOV 27/1130Z TO NOV 27/1900Z", then tracks:
+        A BALIX 60/20 61/30 60/40 58/50 DORYY
+        EAST LVLS NIL
+        WEST LVLS 340 350 360 370 400
+    """
     tracks = []
-    notam, valid = None, None
-    lines = [l.strip() for l in text.splitlines()]
+    notam = valid = None
+    lines = [line.strip() for line in text.splitlines()]
     for i, line in enumerate(lines):
-        m = re.match(r"^([A-Z]{4}\d{4}/\d{2}) \(issued", line)
-        if m:
-            notam = m[1]
-            continue
-        m = re.match(r"^([A-Z]{3}) (\d{2})/(\d{4})Z TO ([A-Z]{3}) (\d{2})/(\d{4})Z$", line)
-        if m:
-            valid = (nat_time(year, m[1], m[2], m[3]), nat_time(year, m[4], m[5], m[6]))
-            continue
-        m = re.match(r"^([A-Z]) ([A-Z0-9/ ]+)$", line)
-        if not m or i + 2 >= len(lines):
-            continue
-        east = re.match(r"EAST LVLS (.*)", lines[i + 1])
-        west = re.match(r"WEST LVLS (.*)", lines[i + 2])
-        if not (east and west):
-            continue
-        direction, levels = ("Eastbound", east[1]) if east[1] != "NIL" else ("Westbound", west[1])
-        tracks.append(
-            {
-                "system": "NAT-OTS",
-                "direction": direction,
-                "id": m[1],
-                "route": m[2].strip(),
-                "valid_from_utc": valid[0],
-                "valid_to_utc": valid[1],
-                "flight_levels": [f"FL{x}" for x in levels.split()],
-                "official_source": f"{notam[:4]} {notam[4:]}",
-            }
-        )
+        if m := re.match(r"^([A-Z]{4})(\d{4}/\d{2}) \(issued", line):
+            notam = f"{m[1]} {m[2]}"
+        elif m := re.match(r"^([A-Z]{3}) (\d{2})/(\d{4})Z TO ([A-Z]{3}) (\d{2})/(\d{4})Z$", line):
+            valid = (iso_time(year, MONTHS[m[1]], m[2], m[3]), iso_time(year, MONTHS[m[4]], m[5], m[6]))
+        elif (m := re.match(r"^([A-Z]) ([A-Z0-9/ ]+)$", line)) and lines[i + 1].startswith("EAST LVLS"):
+            east, west = lines[i + 1].split("LVLS ")[1], lines[i + 2].split("LVLS ")[1]
+            direction, levels = ("Eastbound", east) if east != "NIL" else ("Westbound", west)
+            tracks.append(track("NAT-OTS", direction, m[1], m[2], valid, [f"FL{x}" for x in levels.split()], notam))
     return tracks
+
+
+def parse_tdm(text):
+    """Return PACOTS westbound tracks from lines like
+    "A5695/26 | (TDM TRK J 261129050001 2611290500 2611292100 REDWD TRYSH 41N130W ... TUNTO"
+    """
+    tracks = []
+    for line in text.splitlines():
+        if m := re.match(r"^(\S+) \| \(TDM TRK (\w+) \d+ (\d{10}) (\d{10}) (.*)$", line):
+            valid = (tdm_time(m[3]), tdm_time(m[4]))
+            tracks.append(track("PACOTS", "Westbound", m[2], m[5], valid, None, f"KZAK {m[1]}"))
+    return tracks
+
+
+def track(system, direction, id, route, valid, flight_levels, official_source):
+    return {
+        "system": system,
+        "direction": direction,
+        "id": id,
+        "route": route.strip(),
+        "valid_from_utc": valid[0],
+        "valid_to_utc": valid[1],
+        "flight_levels": flight_levels,
+        "official_source": official_source,
+    }
+
+
+def iso_time(year, month, day, hhmm):
+    return f"{year}-{month:02d}-{int(day):02d}T{hhmm[:2]}:{hhmm[2:]}Z"
 
 
 def tdm_time(s):
     """'2611291900' -> '2026-11-29T19:00Z'"""
-    return f"20{s[0:2]}-{s[2:4]}-{s[4:6]}T{s[6:8]}:{s[8:10]}Z"
+    return iso_time(2000 + int(s[:2]), int(s[2:4]), s[4:6], s[6:])
 
 
-def parse_tdm(text):
-    """Return PACOTS westbound tracks from KZAK TDM NOTAMs."""
-    tracks = []
-    for line in text.splitlines():
-        m = re.search(r"^(\S+) .*\(TDM TRK (\w+) \d+ (\d{10}) (\d{10}) (.*?) RTS/", line)
-        if m:
-            tracks.append(
-                {
-                    "system": "PACOTS",
-                    "direction": "Westbound",
-                    "id": m[2],
-                    "route": m[5],
-                    "valid_from_utc": tdm_time(m[3]),
-                    "valid_to_utc": tdm_time(m[4]),
-                    "flight_levels": None,
-                    "official_source": f"KZAK {m[1]}",
-                }
-            )
-    return tracks
+# ----- Turning routes into map paths -----
+
+
+def parse_token(tok):
+    """Return [lon, lat] for a lat/lon route token, or None for a named fix."""
+    if m := NAT_COORD.match(tok):
+        return [-float(m[3]), int(m[1]) + (0.5 if m[2] else 0)]
+    if m := PAC_COORD.match(tok):
+        lon = float(m[2]) * (-1 if m[3] == "W" else 1)
+        return [lon, float(m[1])]
+    return None
+
+
+# Fix names are only unique within a region, so a lookup can pick up a namesake
+# elsewhere (e.g. MORAY near Tokyo vs MORAY in Kansas). Fixes must fall in these
+# longitude ranges for their track system.
+EXPECTED_LONGITUDES = {
+    "NAT-OTS": lambda lon: -80 < lon < 0,
+    "PACOTS": lambda lon: lon < -115 or lon > 115,
+}
+
+
+def route_to_path(route, fixes, system):
+    """Turn a route string into [[lon, lat], ...], skipping fixes we can't place."""
+    path, unresolved = [], []
+    for tok in route.split():
+        point = parse_token(tok)
+        if point is None and tok in fixes:
+            point = [fixes[tok]["lon"], fixes[tok]["lat"]]
+            if not EXPECTED_LONGITUDES[system](point[0]):
+                raise ValueError(f"Fix {tok} at {point} is outside the {system} area; check fixes.json")
+        if point is None:
+            unresolved.append(tok)
+        else:
+            path.append(point)
+    return [[round(x, 5), round(y, 5)] for x, y in unwrap(path)], unresolved
 
 
 def unwrap(path):
-    """Unwrap longitudes so consecutive points never jump more than 180 deg."""
+    """Unwrap longitudes so consecutive points never jump more than 180 deg,
+    and shift Pacific tracks to sit around -180 so flat maps draw them together."""
     out = [list(path[0])]
     for lon, lat in path[1:]:
         prev = out[-1][0]
@@ -134,70 +154,80 @@ def unwrap(path):
         while lon - prev < -180:
             lon += 360
         out.append([lon, lat])
-    # Keep every path in one longitude range (Pacific tracks around -180) so
-    # flat maps draw them next to each other rather than a world apart.
     if sum(p[0] for p in out) / len(out) > 0:
         out = [[lon - 360, lat] for lon, lat in out]
     return out
 
 
-def route_to_path(route, fixes):
-    """Turn a route string into [[lon, lat], ...], skipping fixes we can't place."""
-    path, unresolved = [], []
-    for tok in route.split():
-        point = parse_token(tok)
-        if point is None and tok in fixes:
-            point = [fixes[tok]["lon"], fixes[tok]["lat"]]
-        if point is None:
-            unresolved.append(tok)
-        else:
-            path.append(point)
-    return [[round(x, 5), round(y, 5)] for x, y in unwrap(path)], unresolved
+def add_paths(tracks, fixes):
+    for t in tracks:
+        t["path"], t["unresolved_fixes"] = route_to_path(t["route"], fixes, t["system"])
+        t["verified"] = t["official_source"] is not None
+    return tracks
+
+
+# ----- Grouping tracks by day -----
+
+
+def traffic_day(t):
+    """The day a track serves: NAT eastbound tracks (valid from 0100Z) belong to
+    the previous day's traffic; everything else to the day it starts."""
+    start = date.fromisoformat(t["valid_from_utc"][:10])
+    if t["system"] == "NAT-OTS" and t["direction"] == "Eastbound":
+        start -= timedelta(days=1)
+    return start.isoformat()
+
+
+def tracks_for(day, tracks, systems=("NAT-OTS", "PACOTS")):
+    order = {"Westbound": 0, "Eastbound": 1}
+    found = [t for t in tracks if traffic_day(t) == day and t["system"] in systems]
+    return sorted(found, key=lambda t: (t["system"] != "NAT-OTS", order[t["direction"]], t["id"]))
 
 
 def main():
     fixes = json.loads((DATA / "fixes.json").read_text())
-    nat = parse_nat_messages((RAW / "faa-nat-tracks-2026-11-27.txt").read_text())
-    nat.sort(key=lambda t: t["direction"] != "Westbound")  # westbound first, as in the legend
-    pac_west = parse_tdm((RAW / "faa-kzak-pacots-tdm-2026-11-29.txt").read_text())
-    flycharts = json.loads((RAW / "flycharts-2026-11-29.json").read_text())
+    nat = parse_nat_messages((RAW / "faa-nat-tracks-2026-11.txt").read_text())
+    pacots_west = parse_tdm((RAW / "faa-kzak-pacots-2026-11.txt").read_text())
+    official = add_paths(nat + pacots_west, fixes)
 
-    # Cross-check flycharts' PACOTS westbound against the official TDMs
-    official = {t["id"]: t for t in pac_west}
-    for t in flycharts["tracks"]:
+    # PACOTS eastbound for 29 Nov from flycharts (unverified). Its westbound
+    # tracks double as a check that flycharts matches the official NOTAMs.
+    flycharts = json.loads((RAW / "flycharts-2026-11-29.json").read_text())["tracks"]
+    by_id = {t["id"]: t for t in tracks_for("2026-11-29", official, ["PACOTS"])}
+    for t in flycharts:
         if t["system"] == "PACOTS" and t["direction"] == "Westbound":
-            o = official[t["id"]]
+            o = by_id[t["id"]]
             if (t["route"], t["valid_from_utc"], t["valid_to_utc"]) != (o["route"], o["valid_from_utc"], o["valid_to_utc"]):
-                raise ValueError(f"PACOTS westbound {t['id']} differs from the official TDM")
+                raise ValueError(f"flycharts PACOTS westbound {t['id']} differs from the official NOTAM")
+    pacots_east = add_paths(
+        [
+            track("PACOTS", "Eastbound", t["id"], t["route"], (t["valid_from_utc"], t["valid_to_utc"]), None, None)
+            for t in flycharts
+            if t["system"] == "PACOTS" and t["direction"] == "Eastbound"
+        ],
+        fixes,
+    )
 
-    pac_east = [
-        {**{k: t[k] for k in ("system", "direction", "id", "route", "valid_from_utc", "valid_to_utc", "flight_levels")},
-         "official_source": None}
-        for t in flycharts["tracks"]
-        if t["system"] == "PACOTS" and t["direction"] == "Eastbound"
-    ]
+    # One-day map: NAT for 27 Nov, PACOTS (both directions) for 29 Nov
+    one_day = tracks_for("2026-11-27", official, ["NAT-OTS"]) + pacots_east + tracks_for("2026-11-29", official, ["PACOTS"])
+    write("tracks.json", {"tracks": one_day})
 
-    tracks = []
-    for t in nat + pac_east + pac_west:
-        path, unresolved = route_to_path(t["route"], fixes)
-        tracks.append({**t, "verified": t["official_source"] is not None, "unresolved_fixes": unresolved, "path": path})
+    # Month map: official tracks only
+    days = [date(2026, 11, d).isoformat() for d in range(1, 30)]
+    november = {"days": [{"date": d, "tracks": tracks_for(d, official)} for d in days]}
+    write("november.json", november)
 
-    out = {
-        "description": "Organized oceanic tracks: NAT-OTS for 27 November 2026, PACOTS for 29 November 2026.",
-        "sources": {
-            "routes": "FAA track messages: NAT EGGX 1127/26 and CZQX 1128/26 (via nms.aim.faa.gov, Internet Archive copy); PACOTS westbound KZAK TDM NOTAMs; PACOTS eastbound via flycharts.app relay (unverified).",
-            "fixes": "FAA CIFP cycle 2612; UK AIP and Ireland AIP ENR 4.4 (AIRAC 26 Nov 2026).",
-        },
-        "tracks": tracks,
-    }
-    (DATA / "tracks.json").write_text(json.dumps(out, indent=1))
+    print(f"tracks.json: {len(one_day)} tracks")
+    for d in november["days"]:
+        nat_n = sum(t["system"] == "NAT-OTS" for t in d["tracks"])
+        pac_n = len(d["tracks"]) - nat_n
+        print(f"{d['date']}: NAT {nat_n:2}  PACOTS {pac_n}")
+    unresolved = sorted({f for t in official + pacots_east for f in t["unresolved_fixes"]})
+    print("Fixes without public coordinates:", ", ".join(unresolved))
 
-    for t in tracks:
-        flag = "ok " if t["verified"] else "UNV"
-        print(
-            f"{flag} {t['system']:8} {t['direction']:9} {t['id']:>2}  {t['valid_from_utc']}-{t['valid_to_utc'][-6:]}"
-            f"  pts={len(t['path']):2}  unresolved={t['unresolved_fixes']}"
-        )
+
+def write(name, obj):
+    (DATA / name).write_text(json.dumps(obj, separators=(",", ":")))
 
 
 if __name__ == "__main__":

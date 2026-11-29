@@ -1,12 +1,42 @@
 {
+ "AAMYY": {
+  "lon": 171.55373,
+  "lat": 51.39993,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "ADARA": {
+  "lon": -15.0,
+  "lat": 51.5,
+  "source": "Ireland AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
  "ADK": {
   "lon": -176.67599,
   "lat": 51.87188,
   "source": "FAA CIFP cycle 2612 (NDB)"
  },
+ "ADTIL": {
+  "lon": -134.70389,
+  "lat": 34.97833,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "AGORI": {
+  "lon": -13.0,
+  "lat": 57.0,
+  "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
  "AKISU": {
   "lon": 161.33333,
   "lat": 47.55072,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "ALCOA": {
+  "lon": -125.83452,
+  "lat": 37.83325,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "ALDOZ": {
+  "lon": -178.53697,
+  "lat": 55.19303,
   "source": "FAA CIFP cycle 2612"
  },
  "ALLBE": {
@@ -14,29 +44,144 @@
   "lat": 37.50639,
   "source": "FAA CIFP cycle 2612"
  },
+ "ALLRY": {
+  "lon": -52.0,
+  "lat": 50.5,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "ALUFF": {
+  "lon": -173.627,
+  "lat": 56.44025,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "AMOND": {
+  "lon": 178.30264,
+  "lat": 54.22708,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "ARCAL": {
+  "lon": -150.0,
+  "lat": 58.5,
+  "source": "FAA CIFP cycle 2612"
+ },
  "ASPIN": {
   "lon": 166.25376,
   "lat": 49.65531,
   "source": "FAA CIFP cycle 2612"
+ },
+ "ATSIX": {
+  "lon": -10.0,
+  "lat": 60.0,
+  "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
  },
  "ATSUR": {
   "lon": -14.0,
   "lat": 50.0,
   "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
  },
+ "AVPUT": {
+  "lon": -60.0,
+  "lat": 65.03333,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "AVUTI": {
+  "lon": -58.0,
+  "lat": 57.46667,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "AXELE": {
+  "lon": -141.92333,
+  "lat": 31.985,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "BAART": {
+  "lon": -126.93333,
+  "lat": 36.46194,
+  "source": "FAA CIFP cycle 2612"
+ },
  "BALIX": {
   "lon": -10.0,
   "lat": 59.0,
   "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
+ "BARAZ": {
+  "lon": -134.34611,
+  "lat": 34.02306,
+  "source": "FAA CIFP cycle 2612"
  },
  "BEDRA": {
   "lon": -15.0,
   "lat": 49.0,
   "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
  },
+ "BEGID": {
+  "lon": -14.0,
+  "lat": 56.5,
+  "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
+ "BEXET": {
+  "lon": -14.0,
+  "lat": 54.0,
+  "source": "Ireland AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
+ "BILLO": {
+  "lon": -141.29,
+  "lat": 31.17833,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "BILTO": {
+  "lon": -15.0,
+  "lat": 56.5,
+  "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
+ "BOBTU": {
+  "lon": -52.82222,
+  "lat": 44.11722,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "BOKTO": {
+  "lon": -58.0,
+  "lat": 56.96667,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "BOSKE": {
+  "lon": -130.0,
+  "lat": 37.83333,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "BOXER": {
+  "lon": -126.18,
+  "lat": 42.71667,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "BRIUN": {
+  "lon": -163.91444,
+  "lat": 21.15111,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "BUDAR": {
+  "lon": -52.0,
+  "lat": 50.0,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "BUTEN": {
+  "lon": -127.0,
+  "lat": 37.84861,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "CARAC": {
+  "lon": -60.0,
+  "lat": 43.0,
+  "source": "FAA CIFP cycle 2612"
+ },
  "CARTO": {
   "lon": 168.78311,
   "lat": 48.67567,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "CEPAS": {
+  "lon": -127.0,
+  "lat": 38.13083,
   "source": "FAA CIFP cycle 2612"
  },
  "CHIKI": {
@@ -49,9 +194,49 @@
   "lat": 51.255,
   "source": "FAA CIFP cycle 2612"
  },
+ "CHUUK": {
+  "lon": -165.21522,
+  "lat": 58.05753,
+  "source": "FAA CIFP cycle 2612"
+ },
  "CJAYY": {
   "lon": -150.53094,
   "lat": 57.46413,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "CLAVY": {
+  "lon": -59.0,
+  "lat": 64.23333,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "COBAD": {
+  "lon": -130.0,
+  "lat": 38.83333,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "CREMR": {
+  "lon": -173.86894,
+  "lat": 56.91422,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "CRESP": {
+  "lon": -163.91444,
+  "lat": 22.20556,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "CUDDA": {
+  "lon": -160.30208,
+  "lat": 56.79919,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "CUDDY": {
+  "lon": -57.0,
+  "lat": 56.7,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "CURVS": {
+  "lon": -177.25833,
+  "lat": 53.645,
   "source": "FAA CIFP cycle 2612"
  },
  "CUTEE": {
@@ -67,11 +252,16 @@
  "DANNO": {
   "lon": -161.58177,
   "lat": 23.53323,
-  "source": "FAA CIFP cycle 2612 (PHNL terminal waypoint)"
+  "source": "FAA CIFP cycle 2612"
  },
  "DINIM": {
   "lon": -15.0,
   "lat": 51.0,
+  "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
+ "DOGAL": {
+  "lon": -15.0,
+  "lat": 54.0,
   "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
  },
  "DOGIF": {
@@ -79,9 +269,34 @@
   "lat": 23.25833,
   "source": "FAA CIFP cycle 2612"
  },
+ "DORYY": {
+  "lon": -57.0,
+  "lat": 56.03333,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "DOVEY": {
+  "lon": -67.0,
+  "lat": 41.11667,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "ECEDO": {
+  "lon": -163.26639,
+  "lat": 24.16889,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "ECOMI": {
+  "lon": 180.0,
+  "lat": 57.0,
+  "source": "FAA CIFP cycle 2612"
+ },
  "EDWIL": {
   "lon": -130.95,
   "lat": 43.33333,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "ELSIR": {
+  "lon": -52.0,
+  "lat": 49.5,
   "source": "FAA CIFP cycle 2612"
  },
  "ELSOX": {
@@ -89,14 +304,69 @@
   "lat": 51.0,
   "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
  },
+ "ENDAW": {
+  "lon": -126.71722,
+  "lat": 42.92083,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "ENNSO": {
+  "lon": -57.0,
+  "lat": 55.53333,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "EPUNA": {
+  "lon": -14.0,
+  "lat": 50.5,
+  "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
+ "ERAKA": {
+  "lon": -10.0,
+  "lat": 58.0,
+  "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
+ "ETARI": {
+  "lon": -15.0,
+  "lat": 55.5,
+  "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
+ "ETILO": {
+  "lon": -10.0,
+  "lat": 57.5,
+  "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
+ "EXAMY": {
+  "lon": 180.0,
+  "lat": 54.0,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "EYETI": {
+  "lon": 180.0,
+  "lat": 53.0,
+  "source": "FAA CIFP cycle 2612"
+ },
  "EYWAK": {
   "lon": 180.0,
   "lat": 52.0,
   "source": "FAA CIFP cycle 2612"
  },
+ "FASEL": {
+  "lon": -132.13333,
+  "lat": 47.0,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "FULMR": {
+  "lon": -126.69694,
+  "lat": 43.12722,
+  "source": "FAA CIFP cycle 2612"
+ },
  "GALIP": {
   "lon": -124.91778,
   "lat": 33.91667,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "GAPNE": {
+  "lon": -130.75,
+  "lat": 41.2,
   "source": "FAA CIFP cycle 2612"
  },
  "GISTI": {
@@ -114,15 +384,100 @@
   "lat": 57.11495,
   "source": "FAA CIFP cycle 2612"
  },
+ "GUNSO": {
+  "lon": -11.76833,
+  "lat": 49.05278,
+  "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
  "HMPTN": {
   "lon": -144.00174,
   "lat": 56.19442,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "HOIST": {
+  "lon": -57.0,
+  "lat": 55.03333,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "IBERG": {
+  "lon": -52.0,
+  "lat": 49.0,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "IRLOK": {
+  "lon": -57.0,
+  "lat": 54.53333,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "JANJO": {
+  "lon": -57.0,
+  "lat": 54.03333,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "JAROM": {
+  "lon": -54.88333,
+  "lat": 44.16667,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "JEBBY": {
+  "lon": -57.86806,
+  "lat": 43.07222,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "JOBOC": {
+  "lon": -67.0,
+  "lat": 40.11667,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "JOOPY": {
+  "lon": -52.0,
+  "lat": 48.5,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "KANUA": {
+  "lon": -129.76833,
+  "lat": 47.69167,
   "source": "FAA CIFP cycle 2612"
  },
  "KATCH": {
   "lon": -136.0016,
   "lat": 53.99959,
   "source": "FAA CIFP cycle 2612"
+ },
+ "KESIX": {
+  "lon": -14.0,
+  "lat": 56.95,
+  "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
+ "KETLA": {
+  "lon": -58.0,
+  "lat": 62.46667,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "KODIK": {
+  "lon": -57.2,
+  "lat": 53.46667,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "KOKIB": {
+  "lon": -14.0,
+  "lat": 54.5,
+  "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
+ "KURTT": {
+  "lon": -131.88497,
+  "lat": 50.19969,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "KYLLE": {
+  "lon": -126.65667,
+  "lat": 43.44,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "LEKVA": {
+  "lon": -14.0,
+  "lat": 51.5,
+  "source": "Ireland AIP ENR 4.4, AIRAC 26 Nov 2026"
  },
  "LILIA": {
   "lon": -161.58318,
@@ -139,15 +494,50 @@
   "lat": 41.65639,
   "source": "FAA CIFP cycle 2612"
  },
+ "LOHNE": {
+  "lon": -140.0,
+  "lat": 56.5,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "LOMSI": {
+  "lon": -56.78333,
+  "lat": 53.1,
+  "source": "FAA CIFP cycle 2612"
+ },
  "MALOT": {
   "lon": -15.0,
   "lat": 53.0,
   "source": "Ireland AIP ENR 4.4, AIRAC 26 Nov 2026"
  },
+ "MAXAR": {
+  "lon": -58.0,
+  "lat": 61.46667,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "MELDI": {
+  "lon": -56.35,
+  "lat": 52.73333,
+  "source": "FAA CIFP cycle 2612"
+ },
  "MITOH": {
   "lon": -126.83139,
   "lat": 41.79028,
   "source": "FAA CIFP cycle 2612"
+ },
+ "MOGLO": {
+  "lon": -14.0,
+  "lat": 55.5,
+  "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
+ "MUSAK": {
+  "lon": -52.0,
+  "lat": 48.0,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "NALAN": {
+  "lon": -6.0,
+  "lat": 61.0,
+  "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
  },
  "NANDY": {
   "lon": 177.34817,
@@ -169,6 +559,31 @@
   "lat": 41.89306,
   "source": "FAA CIFP cycle 2612"
  },
+ "NAYLD": {
+  "lon": -174.20778,
+  "lat": 59.05239,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "NEBIN": {
+  "lon": -15.0,
+  "lat": 53.5,
+  "source": "Ireland AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
+ "NEEKO": {
+  "lon": -55.83333,
+  "lat": 52.4,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "NETKI": {
+  "lon": -14.0,
+  "lat": 55.0,
+  "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
+ "NICSO": {
+  "lon": -52.0,
+  "lat": 47.5,
+  "source": "FAA CIFP cycle 2612"
+ },
  "NIKLL": {
   "lon": 169.34394,
   "lat": 53.62734,
@@ -177,6 +592,16 @@
  "NIPPI": {
   "lon": 159.34667,
   "lat": 49.71,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "NOLTI": {
+  "lon": -171.90242,
+  "lat": 59.54609,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "NONNI": {
+  "lon": -161.04988,
+  "lat": 21.22842,
   "source": "FAA CIFP cycle 2612"
  },
  "NRKEY": {
@@ -189,6 +614,11 @@
   "lat": 51.0,
   "source": "FAA CIFP cycle 2612"
  },
+ "NULUK": {
+  "lon": -177.10239,
+  "lat": 58.38203,
+  "source": "FAA CIFP cycle 2612"
+ },
  "NUZAN": {
   "lon": 163.70235,
   "lat": 51.60721,
@@ -199,15 +629,100 @@
   "lat": 53.30347,
   "source": "FAA CIFP cycle 2612"
  },
+ "OBOYD": {
+  "lon": 178.07089,
+  "lat": 56.08651,
+  "source": "FAA CIFP cycle 2612"
+ },
  "OGGOE": {
   "lon": -173.57323,
   "lat": 58.27354,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "OLGON": {
+  "lon": -14.0,
+  "lat": 53.5,
+  "source": "Ireland AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
+ "OMOKO": {
+  "lon": -12.0,
+  "lat": 48.83897,
+  "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
+ "OMSAT": {
+  "lon": -52.0,
+  "lat": 47.0,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "ONEOX": {
+  "lon": -171.30579,
+  "lat": 58.75536,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "ORNAI": {
+  "lon": -133.3975,
+  "lat": 50.0,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "ORVIL": {
+  "lon": -167.49605,
+  "lat": 59.50834,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "PELTU": {
+  "lon": -55.16667,
+  "lat": 52.1,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "PIKIL": {
+  "lon": -15.0,
+  "lat": 56.0,
+  "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
+ "PINTT": {
+  "lon": -175.88054,
+  "lat": 56.82327,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "PORGE": {
+  "lon": -162.32174,
+  "lat": 59.45739,
   "source": "FAA CIFP cycle 2612"
  },
  "PORTI": {
   "lon": -52.0,
   "lat": 46.5,
   "source": "FAA CIFP cycle 2612"
+ },
+ "PRETY": {
+  "lon": -132.44333,
+  "lat": 49.0,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "PUGGY": {
+  "lon": -170.7648,
+  "lat": 57.95723,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "PUPPI": {
+  "lon": -161.67963,
+  "lat": 21.92138,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "RADIC": {
+  "lon": -170.0,
+  "lat": 54.0,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "RAFIN": {
+  "lon": -51.80472,
+  "lat": 44.88333,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "RATSU": {
+  "lon": -10.0,
+  "lat": 61.0,
+  "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
  },
  "REDWD": {
   "lon": -126.5,
@@ -217,6 +732,16 @@
  "RELIC": {
   "lon": -52.0,
   "lat": 46.0,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "RESNO": {
+  "lon": -15.0,
+  "lat": 55.0,
+  "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
+ "RIKAL": {
+  "lon": -54.53333,
+  "lat": 51.8,
   "source": "FAA CIFP cycle 2612"
  },
  "RILED": {
@@ -229,6 +754,21 @@
   "lat": 53.0,
   "source": "FAA CIFP cycle 2612"
  },
+ "ROBBN": {
+  "lon": -170.0,
+  "lat": 52.0,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "RODEL": {
+  "lon": -15.0,
+  "lat": 50.5,
+  "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
+ "SAXAN": {
+  "lon": -53.85,
+  "lat": 51.48333,
+  "source": "FAA CIFP cycle 2612"
+ },
  "SELDM": {
   "lon": -165.94889,
   "lat": 58.88771,
@@ -237,6 +777,11 @@
  "SHENU": {
   "lon": -127.0,
   "lat": 40.00639,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "SLATN": {
+  "lon": -67.0,
+  "lat": 39.11667,
   "source": "FAA CIFP cycle 2612"
  },
  "SOMAX": {
@@ -249,6 +794,16 @@
   "lat": 38.5,
   "source": "FAA CIFP cycle 2612"
  },
+ "SOVED": {
+  "lon": -14.0,
+  "lat": 56.0,
+  "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
+ "SPY": {
+  "lon": -170.23299,
+  "lat": 57.157,
+  "source": "FAA CIFP cycle 2612 (NDB)"
+ },
  "SUNOT": {
   "lon": -15.0,
   "lat": 57.0,
@@ -259,19 +814,59 @@
   "lat": 45.5,
   "source": "FAA CIFP cycle 2612"
  },
+ "SYA": {
+  "lon": 174.06208,
+  "lat": 52.71827,
+  "source": "FAA CIFP cycle 2612 (VOR)"
+ },
  "TOBOR": {
   "lon": -15.0,
   "lat": 52.5,
   "source": "Ireland AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
+ "TOXIT": {
+  "lon": -58.0,
+  "lat": 58.96667,
+  "source": "FAA CIFP cycle 2612"
  },
  "TRYSH": {
   "lon": -127.0,
   "lat": 40.15139,
   "source": "FAA CIFP cycle 2612"
  },
+ "TUDEP": {
+  "lon": -53.23333,
+  "lat": 51.16667,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "UMESI": {
+  "lon": -52.6,
+  "lat": 50.83333,
+  "source": "FAA CIFP cycle 2612"
+ },
  "UNVER": {
   "lon": -127.0,
   "lat": 40.29889,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "URTAK": {
+  "lon": -58.0,
+  "lat": 58.46667,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "VENER": {
+  "lon": -15.0,
+  "lat": 54.5,
+  "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
+ "VESMI": {
+  "lon": -58.0,
+  "lat": 57.96667,
+  "source": "FAA CIFP cycle 2612"
+ },
+ "VESPA": {
+  "lon": -127.0,
+  "lat": 40.62528,
   "source": "FAA CIFP cycle 2612"
  },
  "WALLT": {
@@ -288,80 +883,5 @@
   "lon": -129.97833,
   "lat": 44.09333,
   "source": "FAA CIFP cycle 2612"
- },
- "DORYY": {
-  "lon": -57.0,
-  "lat": 56.03333,
-  "source": "FAA CIFP cycle 2612"
- },
- "HOIST": {
-  "lon": -57.0,
-  "lat": 55.03333,
-  "source": "FAA CIFP cycle 2612"
- },
- "JANJO": {
-  "lon": -57.0,
-  "lat": 54.03333,
-  "source": "FAA CIFP cycle 2612"
- },
- "JOOPY": {
-  "lon": -52.0,
-  "lat": 48.5,
-  "source": "FAA CIFP cycle 2612"
- },
- "LOMSI": {
-  "lon": -56.78333,
-  "lat": 53.1,
-  "source": "FAA CIFP cycle 2612"
- },
- "MUSAK": {
-  "lon": -52.0,
-  "lat": 48.0,
-  "source": "FAA CIFP cycle 2612"
- },
- "NEEKO": {
-  "lon": -55.83333,
-  "lat": 52.4,
-  "source": "FAA CIFP cycle 2612"
- },
- "NICSO": {
-  "lon": -52.0,
-  "lat": 47.5,
-  "source": "FAA CIFP cycle 2612"
- },
- "OMSAT": {
-  "lon": -52.0,
-  "lat": 47.0,
-  "source": "FAA CIFP cycle 2612"
- },
- "PIKIL": {
-  "lon": -15.0,
-  "lat": 56.0,
-  "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
- },
- "RESNO": {
-  "lon": -15.0,
-  "lat": 55.0,
-  "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
- },
- "RODEL": {
-  "lon": -15.0,
-  "lat": 50.5,
-  "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
- },
- "EPUNA": {
-  "lon": -14.0,
-  "lat": 50.5,
-  "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
- },
- "ADARA": {
-  "lon": -15.0,
-  "lat": 51.5,
-  "source": "Ireland AIP ENR 4.4, AIRAC 26 Nov 2026"
- },
- "LEKVA": {
-  "lon": -14.0,
-  "lat": 51.5,
-  "source": "Ireland AIP ENR 4.4, AIRAC 26 Nov 2026"
  }
 }

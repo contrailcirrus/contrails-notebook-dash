@@ -87,12 +87,12 @@ const ALTITUDE = 30000; // metres
 const VIEWS = {
   globe: {
     both: { longitude: -100, latitude: 52, zoom: 1.5 },
-    atlantic: { longitude: -33, latitude: 54, zoom: 2.4 },
+    atlantic: { longitude: -36, latitude: 52, zoom: 2.3 },
     pacific: { longitude: -175, latitude: 45, zoom: 2.0 },
   },
   flat: {
     both: { longitude: -113, latitude: 52, zoom: 0.7 },
-    atlantic: { longitude: -33, latitude: 54, zoom: 2.3 },
+    atlantic: { longitude: -36, latitude: 52, zoom: 2.2 },
     pacific: { longitude: -175, latitude: 45, zoom: 1.9 },
   },
 };
@@ -136,7 +136,7 @@ const parseUtc = (s) => new Date(s.replace(/T(\d\d):(\d\d)Z$/, "T$1:$2:00Z"));
 const hhmm = (d) => `${String(d.getUTCHours()).padStart(2, "0")}${String(d.getUTCMinutes()).padStart(2, "0")}`;
 const dayMon = (d) => `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
 
-// "1130–1900 UTC (29 Nov)" or "1900 UTC 29 Nov – 0800 UTC 30 Nov"
+// "1130–1900 UTC (28 Nov)" or "1900 UTC 29 Nov – 0800 UTC 30 Nov"
 function formatWindow(fromStr, toStr) {
   const a = parseUtc(fromStr);
   const b = parseUtc(toStr);
@@ -414,7 +414,7 @@ ${legend}
 <div id="container"></div>
 
 <figcaption>
-  Tracks change daily. This map shows the tracks published for <strong>29 November 2026</strong>. Track labels mark each track's oceanic entry; westbound tracks are solid and eastbound tracks are dashed.<br/>
+  Tracks change daily. This map shows North Atlantic tracks for <strong>28 November 2026</strong> (westbound by day, then eastbound overnight) and Pacific tracks for <strong>29 November 2026</strong>. Track labels mark each track's oceanic entry; westbound tracks are solid and eastbound tracks are dashed.<br/>
   (Map: <a href="https://contrails.org">Contrails.org</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; track data: FAA track messages; basemap: <a href="https://www.naturalearthdata.com/">Natural Earth</a>; FIRs: <a href="https://observablehq.com/@openaviation/flight-information-regions">Open Aviation</a>)
 </figcaption>
 </figure>
@@ -423,7 +423,7 @@ ${legend}
 <details>
 <summary>About the data</summary>
 
-NAT-OTS tracks are from the Shanwick (EGGX 1129/26) and Gander (CZQX 1130/26) track messages, and PACOTS westbound tracks are from Oakland (KZAK) TDM NOTAMs A5695/26–A5700/26, all published by the FAA. PACOTS eastbound tracks are issued by Fukuoka, so they could not be checked against an FAA message.
+NAT-OTS tracks are from the Shanwick (EGGX 1128/26) and Gander (CZQX 1129/26) track messages, as published by the FAA and preserved by the [Internet Archive](https://web.archive.org/web/20261128143315/https://nms.aim.faa.gov/datanat/nat.json). PACOTS westbound tracks are from Oakland (KZAK) TDM NOTAMs A5695/26–A5700/26, also published by the FAA. The two systems are shown for different days because 29 November's NAT tracks were less typical and no 28 November PACOTS message could be found. PACOTS eastbound tracks are issued by Fukuoka, so they could not be checked against an FAA message.
 
 Named fixes are placed using FAA CIFP (cycle 2612) and the UK and Ireland AIPs (ENR 4.4, AIRAC 26 November 2026). A few fixes in Japanese airspace (${[...new Set(tracks.flatMap((t) => t.unresolved_fixes))].sort().join(", ")}) have no public coordinates, so those tracks stop at their last published position.
 

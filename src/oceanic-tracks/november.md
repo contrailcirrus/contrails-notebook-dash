@@ -11,6 +11,9 @@ title: Oceanic Tracks, November 2026
 // See README for script tag required in post body.
 import "../@components/observer.js";
 
+// When embedded in a Notebook post, the post supplies the title and intro, so hide them here
+if (window.self !== window.top) document.documentElement.classList.add("embedded");
+
 import {createTracksMap} from "./components/tracks-map.js";
 import {legend} from "./components/legend.js";
 ```
@@ -35,7 +38,7 @@ const firs = {...allFirs, features: allFirs.features.filter((f) => f.properties.
 const mapTypeInput = Inputs.radio(["globe", "flat"], {value: "globe", label: "Map type"});
 const mapType = Generators.input(mapTypeInput);
 
-const dayInput = Inputs.range([1, days.length], {step: 1, value: 1, label: "November"});
+const dayInput = Inputs.range([1, days.length], {step: 1, value: days.length, label: "November"});
 const dayNumber = Generators.input(dayInput);
 
 const showMonthInput = Inputs.toggle({label: "Show the whole month faintly", value: false});
@@ -79,9 +82,13 @@ map.setTracks(day.tracks, {background: showMonth ? allTracks : []});
 const dayLabel = new Date(day.date).toLocaleDateString("en-GB", {weekday: "long", day: "numeric", month: "long", timeZone: "UTC"});
 ```
 
+<div class="standalone-intro">
+
 # Organized oceanic tracks, November 2026
 
 The North Atlantic and Pacific track systems are redrawn every day to follow the jet stream. Step through November to see how much they move. Hover over a track for its route, validity window and flight levels.
+
+</div>
 
 <div class="card">
 <figure>

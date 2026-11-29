@@ -8,7 +8,8 @@
 .legend-item { display: flex; align-items: center; gap: 0.5rem; line-height: 1.6; }
 .legend-item .muted { color: var(--theme-foreground-muted); }
 
-#container { position: relative; height: 70vh; min-height: 420px; margin: 0.75rem 0; border-radius: 8px; overflow: hidden; background: #000; }
+/* Height from the width, not vh: inside an auto-resizing iframe, vh grows with the iframe and the page never stops getting taller */
+#container { position: relative; height: clamp(380px, 75vw, 600px); margin: 0.75rem 0; border-radius: 8px; overflow: hidden; background: #000; }
 
 /* Track and FIR labels are HTML laid over the map canvas */
 .label-overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
@@ -17,3 +18,6 @@
 .fir-label { font: 9px var(--monospace); color: rgba(0, 0, 0, 0.45); }
 
 figcaption { font-size: 12px; }
+
+/* Embedded in a Notebook post: the post has its own title and caption */
+.embedded .standalone-intro { display: none; }

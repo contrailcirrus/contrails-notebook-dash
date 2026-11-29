@@ -25,7 +25,10 @@ import "../@components/observer.js";
 <!-- ----------------------------- -->
 
 ```js
-import deck from "npm:deck.gl";
+// deck.gl's standalone bundle defines `globalThis.deck`. Plain `npm:deck.gl`
+// resolves to an ESM build that jsDelivr currently fails to produce.
+import "npm:deck.gl@9.3.3/dist.min.js";
+const deck = globalThis.deck;
 const {
   DeckGL,
   _GlobeView,

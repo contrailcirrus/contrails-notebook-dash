@@ -1,0 +1,216 @@
+// Interactive globe/flat map of oceanic tracks, built on deck.gl.
+//
+// Usage:
+//   const map = createTracksMap(container, {mapType: "globe", land, ocean, firs});
+//   map.setTracks(tracks);
+//   map.flyTo("atlantic");
+//   map.destroy();
+
+// deck.gl's standalone bundle defines `globalThis.deck` and includes
+// PathStyleExtension (for dashed lines). Plain `npm:deck.gl` resolves to an
+// ESM build that jsDelivr currently fails to produce.
+import "npm:deck.gl@9.3.3/dist.min.js";
+import {TRACK_STYLE, formatWindow} from "./legend.js";
+
+const {DeckGL, _GlobeView, MapView, GeoJsonLayer, PathLayer, LinearInterpolator, PathStyleExtension} = globalThis.deck;
+
+// Tracks are drawn slightly above the surface so they sit over the basemap
+// while the far side of the globe still hides them.
+const ALTITUDE = 30000; // metres
+
+// FIR labels only appear once zoomed in to one ocean, to avoid clutter.
+const FIR_LABEL_MIN_ZOOM = 1.9;
+
+// Camera positions, tuned for a ~490px-wide map. Flat (Web Mercator) needs lower zooms.
+const VIEWS = {
+  globe: {
+    both: {longitude: -100, latitude: 52, zoom: 1.5},
+    atlantic: {longitude: -36, latitude: 52, zoom: 2.3},
+    pacific: {longitude: -175, latitude: 45, zoom: 2.0},
+  },
+  flat: {
+    both: {longitude: -113, latitude: 52, zoom: 0.7},
+    atlantic: {longitude: -36, latitude: 52, zoom: 2.2},
+    pacific: {longitude: -175, latitude: 45, zoom: 1.9},
+  },
+};
+
+export function createTracksMap(container, {mapType, land, ocean, firs}) {
+  // Zoom out on narrower screens so both oceans still fit
+  const viewFor = (key) => {
+    const v = VIEWS[mapType][key];
+    const shrink = Math.min(0, Math.log2((container.clientWidth || 490) / 490));
+    return {...v, zoom: v.zoom + shrink, minZoom: 0, maxZoom: 6};
+  };
+
+  const deck = new DeckGL({
+    container,
+    style: {position: "relative"},
+    views: mapType === "globe" ? new _GlobeView() : new MapView({repeat: true}),
+    initialViewState: viewFor("both"),
+    controller: true,
+    pickingRadius: 5, // tracks are thin; make them easier to hover
+    getTooltip: tooltip,
+    onAfterRender: () => positionLabels(),
+  });
+
+  // Labels are HTML positioned over the canvas, because deck.gl's TextLayer
+  // doesn't draw on the globe view.
+  const overlay = document.createElement("div");
+  overlay.className = "label-overlay";
+  container.appendChild(overlay);
+
+  const firLabels = firs.features.map((f) => label("fir-label", f.properties.designator, centroid(f)));
+  let trackLabels = [];
+
+  const baseLayers = [
+    new GeoJsonLayer({id: "land", data: land, filled: true, stroked: false, getFillColor: [210, 210, 210]}),
+    new GeoJsonLayer({id: "ocean", data: ocean, filled: true, stroked: false, getFillColor: [255, 255, 255]}),
+    new GeoJsonLayer({
+      id: "firs",
+      data: firs,
+      pickable: true,
+      filled: true,
+      getFillColor: [0, 0, 0, 0],
+      stroked: true,
+      getLineColor: [0, 0, 0, 90],
+      lineWidthMinPixels: 1,
+      autoHighlight: true,
+      highlightColor: [0, 0, 0, 12],
+      parameters: {cullMode: "back", depthCompare: "always"},
+    }),
+  ];
+
+  function setTracks(tracks) {
+    // Each track's ID sits just beyond its first point (the oceanic entry)
+    trackLabels = tracks.map((t) => {
+      const l = label("track-label", t.id, t.path[0], t.path[1]);
+      l.el.style.color = TRACK_STYLE[t.direction].hex;
+      return l;
+    });
+    overlay.replaceChildren(...firLabels.map((l) => l.el), ...trackLabels.map((l) => l.el));
+
+    deck.setProps({
+      layers: [
+        ...baseLayers,
+        new PathLayer({
+          id: "tracks",
+          data: tracks,
+          pickable: true,
+          getPath: (t) => t.path.map(([lon, lat]) => [lon, lat, ALTITUDE]),
+          getColor: (t) => TRACK_STYLE[t.direction].rgb,
+          getWidth: 2.5,
+          widthUnits: "pixels",
+          jointRounded: true,
+          capRounded: true,
+          autoHighlight: true,
+          highlightColor: [22, 36, 64, 255],
+          getDashArray: (t) => TRACK_STYLE[t.direction].dash,
+          dashJustified: true,
+          dashGapPickable: true,
+          extensions: [new PathStyleExtension({dash: true})],
+        }),
+      ],
+    });
+  }
+
+  function positionLabels() {
+    const vp = deck.getViewports()[0];
+    if (!vp) return;
+    for (const l of firLabels) place(l, vp, vp.zoom >= FIR_LABEL_MIN_ZOOM);
+    for (const l of trackLabels) place(l, vp, true);
+  }
+
+  function place(l, vp, wanted) {
+    const [lon, lat] = l.at;
+    // On the globe, hide labels on (or near) the far side
+    const onFarSide = mapType === "globe" && angularDistance(lon, lat, vp.longitude, vp.latitude) > 80;
+    if (!wanted || onFarSide) {
+      l.el.style.display = "none";
+      return;
+    }
+
+    let [x, y] = vp.project([lon, lat, ALTITUDE]);
+    if (l.awayFrom) {
+      // Nudge 9px away from the next point so the label doesn't sit on the line
+      const [x2, y2] = vp.project([...l.awayFrom, ALTITUDE]);
+      const len = Math.hypot(x - x2, y - y2) || 1;
+      x += ((x - x2) / len) * 9;
+      y += ((y - y2) / len) * 9;
+    }
+    const onScreen = x > -10 && y > -10 && x < vp.width + 10 && y < vp.height + 10;
+    l.el.style.display = onScreen ? "" : "none";
+    l.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+  }
+
+  function flyTo(key) {
+    deck.setProps({
+      initialViewState: {
+        ...viewFor(key),
+        transitionDuration: 1200,
+        transitionInterpolator: new LinearInterpolator(["longitude", "latitude", "zoom"]),
+      },
+    });
+  }
+
+  function destroy() {
+    deck.finalize();
+    container.innerHTML = "";
+  }
+
+  return {setTracks, flyTo, destroy};
+}
+
+// ----- Helpers -----
+
+function label(className, text, at, awayFrom) {
+  const el = document.createElement("span");
+  el.className = className;
+  el.textContent = text;
+  return {el, at, awayFrom};
+}
+
+// Rough centre of a FIR's outer ring (good enough for a label)
+function centroid(feature) {
+  const ring = feature.geometry.coordinates[0];
+  const mean = (i) => ring.reduce((sum, p) => sum + p[i], 0) / ring.length;
+  return [mean(0), mean(1)];
+}
+
+// Great-circle angle in degrees between two lon/lat points
+function angularDistance(lon1, lat1, lon2, lat2) {
+  const r = Math.PI / 180;
+  const c = Math.sin(lat1 * r) * Math.sin(lat2 * r) + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.cos((lon1 - lon2) * r);
+  return Math.acos(Math.max(-1, Math.min(1, c))) / r;
+}
+
+const TOOLTIP_STYLE = {
+  backgroundColor: "#fff",
+  color: "#161a26",
+  fontSize: "12px",
+  lineHeight: "1.45",
+  maxWidth: "320px",
+  padding: "8px 10px",
+  borderRadius: "4px",
+  boxShadow: "0 1px 4px rgba(0,0,0,0.3)",
+};
+
+function tooltip({object, layer}) {
+  if (!object) return null;
+  if (layer.id === "firs") {
+    return {html: `${escape(object.properties.designator)}<br/>${escape(object.properties.name)}`, style: TOOLTIP_STYLE};
+  }
+  const t = object;
+  const levels = t.flight_levels ? t.flight_levels.map((f) => f.replace("FL", "")).join(", ") : "not published in track message";
+  const lines = [
+    `<strong>${escape(t.system)} ${escape(t.direction.toLowerCase())}, track ${escape(t.id)}</strong>`,
+    `Valid ${escape(formatWindow(t.valid_from_utc, t.valid_to_utc))}`,
+    `Flight levels: ${escape(levels)}`,
+    `<span style="font-family: monospace; font-size: 11px; word-break: break-word;">${escape(t.route)}</span>`,
+  ];
+  if (t.unresolved_fixes.length) lines.push(`<em>Not drawn (no public coordinates): ${escape(t.unresolved_fixes.join(", "))}</em>`);
+  if (!t.verified) lines.push(`<em>Not checked against an official track message</em>`);
+  return {html: lines.join("<br/>"), style: TOOLTIP_STYLE};
+}
+
+const escape = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);

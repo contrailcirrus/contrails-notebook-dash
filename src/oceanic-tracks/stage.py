@@ -1,15 +1,15 @@
 """
 Stage data for the Oceanic Tracks dashboard.
 
-The map shows NAT-OTS tracks for 28 November 2026 (westbound day tracks and
+The map shows NAT-OTS tracks for 27 November 2026 (westbound day tracks and
 the following night's eastbound tracks) and PACOTS tracks for 29 November 2026.
 
 ## Inputs (all in `data/`)
 
-- `raw/faa-nat-tracks-2026-11-28.txt`: official NAT track messages EGGX 1128/26
-  (westbound) and CZQX 1129/26 (eastbound), as served by FAA at
-  https://nms.aim.faa.gov/datanat/nat.json, recovered from an Internet Archive
-  snapshot (URL in the file header).
+- `raw/faa-nat-tracks-2026-11-27.txt`: official NAT track messages EGGX 1127/26
+  (westbound) and CZQX 1128/26 (eastbound), as served by FAA at
+  https://nms.aim.faa.gov/datanat/nat.json, recovered from Internet Archive
+  snapshots (URLs in the file header).
 - `raw/faa-kzak-pacots-tdm-2026-11-29.txt`: official Oakland (KZAK) PACOTS TDM
   NOTAMs A5695/26 to A5700/26 (westbound tracks), from FAA NOTAM Search.
 - `raw/flycharts-2026-11-29.json`: tracks scraped from flycharts.app, used only
@@ -141,9 +141,23 @@ def unwrap(path):
     return out
 
 
+def route_to_path(route, fixes):
+    """Turn a route string into [[lon, lat], ...], skipping fixes we can't place."""
+    path, unresolved = [], []
+    for tok in route.split():
+        point = parse_token(tok)
+        if point is None and tok in fixes:
+            point = [fixes[tok]["lon"], fixes[tok]["lat"]]
+        if point is None:
+            unresolved.append(tok)
+        else:
+            path.append(point)
+    return [[round(x, 5), round(y, 5)] for x, y in unwrap(path)], unresolved
+
+
 def main():
     fixes = json.loads((DATA / "fixes.json").read_text())
-    nat = parse_nat_messages((RAW / "faa-nat-tracks-2026-11-28.txt").read_text())
+    nat = parse_nat_messages((RAW / "faa-nat-tracks-2026-11-27.txt").read_text())
     nat.sort(key=lambda t: t["direction"] != "Westbound")  # westbound first, as in the legend
     pac_west = parse_tdm((RAW / "faa-kzak-pacots-tdm-2026-11-29.txt").read_text())
     flycharts = json.loads((RAW / "flycharts-2026-11-29.json").read_text())
@@ -165,29 +179,13 @@ def main():
 
     tracks = []
     for t in nat + pac_east + pac_west:
-        path, unresolved = [], []
-        for tok in t["route"].split():
-            pt = parse_token(tok)
-            if pt is None:
-                if tok in fixes:
-                    pt = [fixes[tok]["lon"], fixes[tok]["lat"]]
-                else:
-                    unresolved.append(tok)
-                    continue
-            path.append(pt)
-        tracks.append(
-            {
-                **t,
-                "verified": t["official_source"] is not None,
-                "unresolved_fixes": unresolved,
-                "path": [[round(x, 5), round(y, 5)] for x, y in unwrap(path)],
-            }
-        )
+        path, unresolved = route_to_path(t["route"], fixes)
+        tracks.append({**t, "verified": t["official_source"] is not None, "unresolved_fixes": unresolved, "path": path})
 
     out = {
-        "description": "Organized oceanic tracks: NAT-OTS for 28 November 2026, PACOTS for 29 November 2026.",
+        "description": "Organized oceanic tracks: NAT-OTS for 27 November 2026, PACOTS for 29 November 2026.",
         "sources": {
-            "routes": "FAA track messages: NAT EGGX 1128/26 and CZQX 1129/26 (via nms.aim.faa.gov, Internet Archive copy); PACOTS westbound KZAK TDM NOTAMs; PACOTS eastbound via flycharts.app relay (unverified).",
+            "routes": "FAA track messages: NAT EGGX 1127/26 and CZQX 1128/26 (via nms.aim.faa.gov, Internet Archive copy); PACOTS westbound KZAK TDM NOTAMs; PACOTS eastbound via flycharts.app relay (unverified).",
             "fixes": "FAA CIFP cycle 2612; UK AIP and Ireland AIP ENR 4.4 (AIRAC 26 Nov 2026).",
         },
         "tracks": tracks,

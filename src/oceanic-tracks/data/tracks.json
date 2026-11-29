@@ -1,7 +1,7 @@
 {
- "description": "Organized oceanic tracks: NAT-OTS for 28 November 2026, PACOTS for 29 November 2026.",
+ "description": "Organized oceanic tracks: NAT-OTS for 27 November 2026, PACOTS for 29 November 2026.",
  "sources": {
-  "routes": "FAA track messages: NAT EGGX 1128/26 and CZQX 1129/26 (via nms.aim.faa.gov, Internet Archive copy); PACOTS westbound KZAK TDM NOTAMs; PACOTS eastbound via flycharts.app relay (unverified).",
+  "routes": "FAA track messages: NAT EGGX 1127/26 and CZQX 1128/26 (via nms.aim.faa.gov, Internet Archive copy); PACOTS westbound KZAK TDM NOTAMs; PACOTS eastbound via flycharts.app relay (unverified).",
   "fixes": "FAA CIFP cycle 2612; UK AIP and Ireland AIP ENR 4.4 (AIRAC 26 Nov 2026)."
  },
  "tracks": [
@@ -9,95 +9,9 @@
    "system": "NAT-OTS",
    "direction": "Westbound",
    "id": "A",
-   "route": "ATSIX 62/20 63/30 6230/40 6030/50 TOXIT",
-   "valid_from_utc": "2026-11-28T11:30Z",
-   "valid_to_utc": "2026-11-28T19:00Z",
-   "flight_levels": [
-    "FL350",
-    "FL360",
-    "FL370",
-    "FL400"
-   ],
-   "official_source": "EGGX 1128/26",
-   "verified": true,
-   "unresolved_fixes": [],
-   "path": [
-    [
-     -10.0,
-     60.0
-    ],
-    [
-     -20.0,
-     62
-    ],
-    [
-     -30.0,
-     63
-    ],
-    [
-     -40.0,
-     62.5
-    ],
-    [
-     -50.0,
-     60.5
-    ],
-    [
-     -58.0,
-     58.96667
-    ]
-   ]
-  },
-  {
-   "system": "NAT-OTS",
-   "direction": "Westbound",
-   "id": "B",
-   "route": "BALIX 61/20 62/30 6130/40 5930/50 VESMI",
-   "valid_from_utc": "2026-11-28T11:30Z",
-   "valid_to_utc": "2026-11-28T19:00Z",
-   "flight_levels": [
-    "FL350",
-    "FL360",
-    "FL370",
-    "FL400"
-   ],
-   "official_source": "EGGX 1128/26",
-   "verified": true,
-   "unresolved_fixes": [],
-   "path": [
-    [
-     -10.0,
-     59.0
-    ],
-    [
-     -20.0,
-     61
-    ],
-    [
-     -30.0,
-     62
-    ],
-    [
-     -40.0,
-     61.5
-    ],
-    [
-     -50.0,
-     59.5
-    ],
-    [
-     -58.0,
-     57.96667
-    ]
-   ]
-  },
-  {
-   "system": "NAT-OTS",
-   "direction": "Westbound",
-   "id": "C",
-   "route": "ERAKA 60/20 61/30 6030/40 5830/50 BOKTO",
-   "valid_from_utc": "2026-11-28T11:30Z",
-   "valid_to_utc": "2026-11-28T19:00Z",
+   "route": "BALIX 60/20 61/30 60/40 58/50 DORYY",
+   "valid_from_utc": "2026-11-27T11:30Z",
+   "valid_to_utc": "2026-11-27T19:00Z",
    "flight_levels": [
     "FL340",
     "FL350",
@@ -105,13 +19,13 @@
     "FL370",
     "FL400"
    ],
-   "official_source": "EGGX 1128/26",
+   "official_source": "EGGX 1127/26",
    "verified": true,
    "unresolved_fixes": [],
    "path": [
     [
      -10.0,
-     58.0
+     59.0
     ],
     [
      -20.0,
@@ -123,25 +37,25 @@
     ],
     [
      -40.0,
-     60.5
+     60
     ],
     [
      -50.0,
-     58.5
+     58
     ],
     [
-     -58.0,
-     56.96667
+     -57.0,
+     56.03333
     ]
    ]
   },
   {
    "system": "NAT-OTS",
    "direction": "Westbound",
-   "id": "D",
-   "route": "GOMUP 59/20 60/30 5930/40 5730/50 ENNSO",
-   "valid_from_utc": "2026-11-28T11:30Z",
-   "valid_to_utc": "2026-11-28T19:00Z",
+   "id": "B",
+   "route": "GOMUP 59/20 60/30 59/40 57/50 HOIST",
+   "valid_from_utc": "2026-11-27T11:30Z",
+   "valid_to_utc": "2026-11-27T19:00Z",
    "flight_levels": [
     "FL340",
     "FL350",
@@ -151,7 +65,7 @@
     "FL390",
     "FL400"
    ],
-   "official_source": "EGGX 1128/26",
+   "official_source": "EGGX 1127/26",
    "verified": true,
    "unresolved_fixes": [],
    "path": [
@@ -169,25 +83,25 @@
     ],
     [
      -40.0,
-     59.5
+     59
     ],
     [
      -50.0,
-     57.5
+     57
     ],
     [
      -57.0,
-     55.53333
+     55.03333
     ]
    ]
   },
   {
    "system": "NAT-OTS",
    "direction": "Westbound",
-   "id": "E",
-   "route": "SUNOT 58/20 59/30 5830/40 5630/50 IRLOK",
-   "valid_from_utc": "2026-11-28T11:30Z",
-   "valid_to_utc": "2026-11-28T19:00Z",
+   "id": "C",
+   "route": "SUNOT 58/20 59/30 58/40 56/50 JANJO",
+   "valid_from_utc": "2026-11-27T11:30Z",
+   "valid_to_utc": "2026-11-27T19:00Z",
    "flight_levels": [
     "FL340",
     "FL350",
@@ -197,7 +111,7 @@
     "FL390",
     "FL400"
    ],
-   "official_source": "EGGX 1128/26",
+   "official_source": "EGGX 1127/26",
    "verified": true,
    "unresolved_fixes": [],
    "path": [
@@ -215,25 +129,25 @@
     ],
     [
      -40.0,
-     58.5
+     58
     ],
     [
      -50.0,
-     56.5
+     56
     ],
     [
      -57.0,
-     54.53333
+     54.03333
     ]
    ]
   },
   {
    "system": "NAT-OTS",
-   "direction": "Eastbound",
-   "id": "T",
-   "route": "PORTI 47/50 50/40 52/30 53/20 MALOT GISTI",
-   "valid_from_utc": "2026-11-29T01:00Z",
-   "valid_to_utc": "2026-11-29T08:00Z",
+   "direction": "Westbound",
+   "id": "D",
+   "route": "PIKIL 57/20 58/30 57/40 55/50 LOMSI",
+   "valid_from_utc": "2026-11-27T11:30Z",
+   "valid_to_utc": "2026-11-27T19:00Z",
    "flight_levels": [
     "FL340",
     "FL350",
@@ -243,17 +157,109 @@
     "FL390",
     "FL400"
    ],
-   "official_source": "CZQX 1129/26",
+   "official_source": "EGGX 1127/26",
+   "verified": true,
+   "unresolved_fixes": [],
+   "path": [
+    [
+     -15.0,
+     56.0
+    ],
+    [
+     -20.0,
+     57
+    ],
+    [
+     -30.0,
+     58
+    ],
+    [
+     -40.0,
+     57
+    ],
+    [
+     -50.0,
+     55
+    ],
+    [
+     -56.78333,
+     53.1
+    ]
+   ]
+  },
+  {
+   "system": "NAT-OTS",
+   "direction": "Westbound",
+   "id": "E",
+   "route": "RESNO 56/20 57/30 56/40 54/50 NEEKO",
+   "valid_from_utc": "2026-11-27T11:30Z",
+   "valid_to_utc": "2026-11-27T19:00Z",
+   "flight_levels": [
+    "FL340",
+    "FL350",
+    "FL360",
+    "FL370",
+    "FL380",
+    "FL390",
+    "FL400"
+   ],
+   "official_source": "EGGX 1127/26",
+   "verified": true,
+   "unresolved_fixes": [],
+   "path": [
+    [
+     -15.0,
+     55.0
+    ],
+    [
+     -20.0,
+     56
+    ],
+    [
+     -30.0,
+     57
+    ],
+    [
+     -40.0,
+     56
+    ],
+    [
+     -50.0,
+     54
+    ],
+    [
+     -55.83333,
+     52.4
+    ]
+   ]
+  },
+  {
+   "system": "NAT-OTS",
+   "direction": "Eastbound",
+   "id": "S",
+   "route": "JOOPY 49/50 50/40 51/30 53/20 MALOT GISTI",
+   "valid_from_utc": "2026-11-28T01:00Z",
+   "valid_to_utc": "2026-11-28T08:00Z",
+   "flight_levels": [
+    "FL340",
+    "FL350",
+    "FL360",
+    "FL370",
+    "FL380",
+    "FL390",
+    "FL400"
+   ],
+   "official_source": "CZQX 1128/26",
    "verified": true,
    "unresolved_fixes": [],
    "path": [
     [
      -52.0,
-     46.5
+     48.5
     ],
     [
      -50.0,
-     47
+     49
     ],
     [
      -40.0,
@@ -261,7 +267,7 @@
     ],
     [
      -30.0,
-     52
+     51
     ],
     [
      -20.0,
@@ -280,10 +286,10 @@
   {
    "system": "NAT-OTS",
    "direction": "Eastbound",
-   "id": "U",
-   "route": "RELIC 4630/50 4930/40 5130/30 5230/20 TOBOR RILED",
-   "valid_from_utc": "2026-11-29T01:00Z",
-   "valid_to_utc": "2026-11-29T08:00Z",
+   "id": "T",
+   "route": "MUSAK 4830/50 4930/40 5030/30 5230/20 TOBOR RILED",
+   "valid_from_utc": "2026-11-28T01:00Z",
+   "valid_to_utc": "2026-11-28T08:00Z",
    "flight_levels": [
     "FL340",
     "FL350",
@@ -293,17 +299,17 @@
     "FL390",
     "FL400"
    ],
-   "official_source": "CZQX 1129/26",
+   "official_source": "CZQX 1128/26",
    "verified": true,
    "unresolved_fixes": [],
    "path": [
     [
      -52.0,
-     46.0
+     48.0
     ],
     [
      -50.0,
-     46.5
+     48.5
     ],
     [
      -40.0,
@@ -311,7 +317,7 @@
     ],
     [
      -30.0,
-     51.5
+     50.5
     ],
     [
      -20.0,
@@ -330,10 +336,10 @@
   {
    "system": "NAT-OTS",
    "direction": "Eastbound",
-   "id": "V",
-   "route": "SUPRY 46/50 49/40 51/30 52/20 LIMRI XETBO",
-   "valid_from_utc": "2026-11-29T01:00Z",
-   "valid_to_utc": "2026-11-29T08:00Z",
+   "id": "U",
+   "route": "NICSO 48/50 49/40 50/30 52/20 LIMRI XETBO",
+   "valid_from_utc": "2026-11-28T01:00Z",
+   "valid_to_utc": "2026-11-28T08:00Z",
    "flight_levels": [
     "FL340",
     "FL350",
@@ -343,17 +349,17 @@
     "FL390",
     "FL400"
    ],
-   "official_source": "CZQX 1129/26",
+   "official_source": "CZQX 1128/26",
    "verified": true,
    "unresolved_fixes": [],
    "path": [
     [
      -52.0,
-     45.5
+     47.5
     ],
     [
      -50.0,
-     46
+     48
     ],
     [
      -40.0,
@@ -361,7 +367,7 @@
     ],
     [
      -30.0,
-     51
+     50
     ],
     [
      -20.0,
@@ -380,10 +386,10 @@
   {
    "system": "NAT-OTS",
    "direction": "Eastbound",
-   "id": "W",
-   "route": "RAFIN 45/50 48/40 50/30 51/20 DINIM ELSOX",
-   "valid_from_utc": "2026-11-29T01:00Z",
-   "valid_to_utc": "2026-11-29T08:00Z",
+   "id": "V",
+   "route": "OMSAT 4730/50 4830/40 4930/30 5130/20 ADARA LEKVA",
+   "valid_from_utc": "2026-11-28T01:00Z",
+   "valid_to_utc": "2026-11-28T08:00Z",
    "flight_levels": [
     "FL340",
     "FL350",
@@ -393,17 +399,67 @@
     "FL390",
     "FL400"
    ],
-   "official_source": "CZQX 1129/26",
+   "official_source": "CZQX 1128/26",
    "verified": true,
    "unresolved_fixes": [],
    "path": [
     [
-     -51.80472,
-     44.88333
+     -52.0,
+     47.0
     ],
     [
      -50.0,
-     45
+     47.5
+    ],
+    [
+     -40.0,
+     48.5
+    ],
+    [
+     -30.0,
+     49.5
+    ],
+    [
+     -20.0,
+     51.5
+    ],
+    [
+     -15.0,
+     51.5
+    ],
+    [
+     -14.0,
+     51.5
+    ]
+   ]
+  },
+  {
+   "system": "NAT-OTS",
+   "direction": "Eastbound",
+   "id": "W",
+   "route": "PORTI 47/50 48/40 49/30 51/20 DINIM ELSOX",
+   "valid_from_utc": "2026-11-28T01:00Z",
+   "valid_to_utc": "2026-11-28T08:00Z",
+   "flight_levels": [
+    "FL340",
+    "FL350",
+    "FL360",
+    "FL370",
+    "FL380",
+    "FL390",
+    "FL400"
+   ],
+   "official_source": "CZQX 1128/26",
+   "verified": true,
+   "unresolved_fixes": [],
+   "path": [
+    [
+     -52.0,
+     46.5
+    ],
+    [
+     -50.0,
+     47
     ],
     [
      -40.0,
@@ -411,7 +467,7 @@
     ],
     [
      -30.0,
-     50
+     49
     ],
     [
      -20.0,
@@ -431,9 +487,9 @@
    "system": "NAT-OTS",
    "direction": "Eastbound",
    "id": "X",
-   "route": "DOVEY 42/60 44/50 47/40 49/30 50/20 SOMAX ATSUR",
-   "valid_from_utc": "2026-11-29T01:00Z",
-   "valid_to_utc": "2026-11-29T08:00Z",
+   "route": "RELIC 4630/50 4730/40 4830/30 5030/20 RODEL EPUNA",
+   "valid_from_utc": "2026-11-28T01:00Z",
+   "valid_to_utc": "2026-11-28T08:00Z",
    "flight_levels": [
     "FL340",
     "FL350",
@@ -443,21 +499,67 @@
     "FL390",
     "FL400"
    ],
-   "official_source": "CZQX 1129/26",
+   "official_source": "CZQX 1128/26",
    "verified": true,
    "unresolved_fixes": [],
    "path": [
     [
-     -67.0,
-     41.11667
-    ],
-    [
-     -60.0,
-     42
+     -52.0,
+     46.0
     ],
     [
      -50.0,
-     44
+     46.5
+    ],
+    [
+     -40.0,
+     47.5
+    ],
+    [
+     -30.0,
+     48.5
+    ],
+    [
+     -20.0,
+     50.5
+    ],
+    [
+     -15.0,
+     50.5
+    ],
+    [
+     -14.0,
+     50.5
+    ]
+   ]
+  },
+  {
+   "system": "NAT-OTS",
+   "direction": "Eastbound",
+   "id": "Y",
+   "route": "SUPRY 46/50 47/40 48/30 50/20 SOMAX ATSUR",
+   "valid_from_utc": "2026-11-28T01:00Z",
+   "valid_to_utc": "2026-11-28T08:00Z",
+   "flight_levels": [
+    "FL340",
+    "FL350",
+    "FL360",
+    "FL370",
+    "FL380",
+    "FL390",
+    "FL400"
+   ],
+   "official_source": "CZQX 1128/26",
+   "verified": true,
+   "unresolved_fixes": [],
+   "path": [
+    [
+     -52.0,
+     45.5
+    ],
+    [
+     -50.0,
+     46
     ],
     [
      -40.0,
@@ -465,7 +567,7 @@
     ],
     [
      -30.0,
-     49
+     48
     ],
     [
      -20.0,
@@ -484,28 +586,24 @@
   {
    "system": "NAT-OTS",
    "direction": "Eastbound",
-   "id": "Y",
-   "route": "JOBOC 41/60 43/50 46/40 48/30 49/20 BEDRA NASBA",
-   "valid_from_utc": "2026-11-29T01:00Z",
-   "valid_to_utc": "2026-11-29T08:00Z",
+   "id": "Z",
+   "route": "SOORY 43/50 46/40 47/30 49/20 BEDRA NASBA",
+   "valid_from_utc": "2026-11-28T01:00Z",
+   "valid_to_utc": "2026-11-28T08:00Z",
    "flight_levels": [
-    "FL350",
+    "FL340",
     "FL360",
     "FL380",
     "FL390",
     "FL400"
    ],
-   "official_source": "CZQX 1129/26",
+   "official_source": "CZQX 1128/26",
    "verified": true,
    "unresolved_fixes": [],
    "path": [
     [
-     -67.0,
-     40.11667
-    ],
-    [
-     -60.0,
-     41
+     -60.26758,
+     38.5
     ],
     [
      -50.0,
@@ -517,7 +615,7 @@
     ],
     [
      -30.0,
-     48
+     47
     ],
     [
      -20.0,
@@ -530,58 +628,6 @@
     [
      -13.0,
      49.0
-    ]
-   ]
-  },
-  {
-   "system": "NAT-OTS",
-   "direction": "Eastbound",
-   "id": "Z",
-   "route": "SOORY 42/50 45/40 47/30 48/20 48/15 OMOKO GUNSO",
-   "valid_from_utc": "2026-11-29T01:00Z",
-   "valid_to_utc": "2026-11-29T08:00Z",
-   "flight_levels": [
-    "FL350",
-    "FL360",
-    "FL380",
-    "FL390",
-    "FL400"
-   ],
-   "official_source": "CZQX 1129/26",
-   "verified": true,
-   "unresolved_fixes": [],
-   "path": [
-    [
-     -60.26758,
-     38.5
-    ],
-    [
-     -50.0,
-     42
-    ],
-    [
-     -40.0,
-     45
-    ],
-    [
-     -30.0,
-     47
-    ],
-    [
-     -20.0,
-     48
-    ],
-    [
-     -15.0,
-     48
-    ],
-    [
-     -12.0,
-     48.83897
-    ],
-    [
-     -11.76833,
-     49.05278
     ]
    ]
   },

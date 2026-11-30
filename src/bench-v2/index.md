@@ -220,7 +220,9 @@ const legendEntries = (
 ));
 
 const subtitle = (
-  fixed.length == 0 ? "" : fixed.map(([k, v]) => keyOf(v, curves[0][k])).join(" · ")
+  fixed.length == 0 || curves.length == 0 ? "" : fixed.map(
+    ([k, v]) => keyOf(v, curves[0][k])
+  ).join(" · ")
 );
 
 ```

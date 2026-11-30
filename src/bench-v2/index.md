@@ -89,30 +89,27 @@ const forecasts = Generators.input(forecastsInput);
 
 <!-- ... observations ... -->
 ```js
-const available = ["Fixed", "Linestyle", "Color", "Opacity"].filter(
+const observationsInput = Inputs.select(available.filter(
   (e) => (e == "Fixed") || (e != forecasts)
-);
-const observationsInput = Inputs.select(available);
+));
 const observations = Generators.input(observationsInput);
 
 ```
 
 <!-- ... regions ... -->
 ```js
-const available = ["Fixed", "Linestyle", "Color", "Opacity"].filter(
+const regionsInput = Inputs.select(available.filter(
   (e) => (e == "Fixed") || ((e != forecasts) && (e != observations))
-);
-const regionsInput = Inputs.select(available);
+));
 const regions = Generators.input(regionsInput);
 
 ```
 
 <!--- ... and seasons. -->
 ```js
-const available = ["Fixed", "Linestyle", "Color", "Opacity"].filter(
+const seasonsInput = Inputs.select(available.filter(
   (e) => (e == "Fixed") || ((e != forecasts) && (e != observations) && (e != regions))
-);
-const seasonsInput = Inputs.select(available);
+));
 const seasons = Generators.input(seasonsInput);
 
 ```

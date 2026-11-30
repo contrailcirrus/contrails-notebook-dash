@@ -79,39 +79,40 @@ const curveDimensions = new Map([
 
 ```
 
-<!-- Select line property used for different forecasts ... -->
+<!-- Select line property used for different benchmark dimensions. -->
 ```js
 const available = ["Fixed", "Linestyle", "Color", "Opacity"];
 const forecastsInput = Inputs.select(available);
 const forecasts = Generators.input(forecastsInput);
 
-```
-
-<!-- ... observations ... -->
-```js
-const observationsInput = Inputs.select(available.filter(
-  (e) => (e == "Fixed") || (e != forecasts)
-));
+const observationsInput = Inputs.select(available);
 const observations = Generators.input(observationsInput);
 
-```
+const seasonsInput = Inputs.select(available);
+const seasons = Generators.input(seasonsInput);
 
-<!-- ... regions ... -->
-```js
-const regionsInput = Inputs.select(available.filter(
-  (e) => (e == "Fixed") || ((e != forecasts) && (e != observations))
-));
+const regionsInput = Inputs.select(available);
 const regions = Generators.input(regionsInput);
 
 ```
 
-<!--- ... and seasons. -->
+<!-- Restrict available properties. -->
 ```js
-const seasonsInput = Inputs.select(available.filter(
-  (e) => (e == "Fixed") || ((e != forecasts) && (e != observations) && (e != regions))
-));
-const seasons = Generators.input(seasonsInput);
+const restrict = (input, taken) => {
+  const blocked = (e) => e != "Fixed" && taken.includes(e);
+  for (const option of input.querySelectorAll("option")) {
+    option.disabled = blocked(option.textContent);
+  }
+  if (blocked(input.value)) {
+    input.value = "Fixed";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+};
 
+restrict(forecastsInput, [observations, seasons, regions]);
+restrict(observationsInput, [forecasts, seasons, regions]);
+restrict(seasonsInput, [forecasts, observations, regions]);
+restrict(regionsInput, [forecasts, observations, seasons]);
 ```
 
 <!-- Forecast identifier(s) -->

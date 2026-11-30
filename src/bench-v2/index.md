@@ -28,91 +28,209 @@ import "../@components/observer.js";
 const allData = await FileAttachment("benchmarks.csv").csv({ typed: true });
 ```
 
-<!-- Curve selectors (forecast, season, region, color) in a single row -->
+<!-- Benchmark dimensions -->
 ```js
 // Display label -> data value. Shared by the selectors and the chart legend.
-const FORECASTS = new Map([
-  ["Contrails.org", "contrails-org"],
-  ["Google", "google"],
+const benchmarkDimensions = new Map([
+    ["Forecast", new Map([
+      ["Contrails.org", "contrails-org"],
+      ["Google", "google"],
+    ])],
+    ["Observations", new Map([
+      ["IAGOS", "iagos"],
+      ["GRUAN", "gruan"],
+      ["ContrailWatch", "contrailwatch"],
+    ])],
+    ["Seasons", new Map([
+      ["Annual", "annual"],
+      ["Spring", "spring"],
+      ["Summer", "summer"],
+      ["Fall", "autumn"],
+      ["Winter", "winter"],
+    ])],
+    ["Regions", new Map([
+      ["Global", "global"],
+      ["USA", "conus"],
+    ])]
 ]);
-const OBSERVATIONS = new Map([
-  ["IAGOS", "iagos"],
-  ["GRUAN", "gruan"],
-  ["ContrailWatch", "contrailwatch"],
-]);
-const SEASONS = new Map([
-  ["Annual", "annual"],
-  ["Spring", "spring"],
-  ["Summer", "summer"],
-  ["Fall", "autumn"],
-  ["Winter", "winter"],
-]);
-const REGIONS = new Map([
-  ["Global", "global"],
-  ["USA", "conus"],
-]);
-
-const curveInputFactory = () => {
-    // Detach this form from its container, then notify the container so the
-    // plot drops the curve. (The button's own input event fires after the form
-    // is detached, so it never reaches the container.)
-    const removeSelf = () => {
-      const container = form.parentElement;
-      form.remove();
-      container?.dispatchEvent(new Event("input", { bubbles: true }));
-    };
-
-    const form = Inputs.form({
-        forecast: Inputs.select(FORECASTS, { value: "contrails-org" }),
-        observations: Inputs.select(OBSERVATIONS, { value: "contrails-org" }),
-        season: Inputs.select(SEASONS, { value: "annual" }),
-        region: Inputs.select(REGIONS, { value: "global" }),
-        color: Inputs.radio(
-          new Map([
-            ["Black", "#161a26"],
-            ["Blue", "#1093ff"],
-            ["Orange", "#f26400"],
-          ]),
-          { value: "#161a26" }
-        ),
-        stroke: Inputs.radio(
-          new Map([
-            ["Solid", "none"],
-            ["Dashed", "6 5"],
-            ["Dotted", "0 5"],
-          ]),
-          { value: "none" }
-        ),
-        opacity: Inputs.radio(
-          new Map([
-            ["1.0", 1.0],
-            ["0.8", 0.8],
-            ["0.6", 0.6],
-            ["0.4", 0.4],
-          ]),
-          { value: 1.0 }
-        ),
-        remove: Inputs.button("Remove", { reduce: removeSelf }),
-    });
-    return form;
-};
 
 ```
-<!-- Curve addition and removal -->
+
+<!-- Line dimensions -->
 ```js
-const curveInput = document.createElement("div");
-Object.defineProperty(curveInput, "value", {
-  get: () => Array.from(curveInput.children, (el) => el.value),
-});
+const curveDimensions = new Map([
+  ["Linestyle", new Map([
+    ["Solid", "none"],
+    ["Dashed", "6 5"],
+    ["Dotted", "0 5"],
+  ])],
+  ["Color", new Map([
+    ["Black", "#161a26"], 
+    ["Blue", "#1093ff"],
+    ["Orange", "#f26400"],
+  ])],
+  ["Opacity", new Map([
+    ["100%", "1.0"],
+    ["70%", "0.7"],
+    ["40%", "0.4"],
+    ["20%", "0.2"],
+  ])],
+]);
 
-const addCurveInput = () => {
-  curveInput.append(curveInputFactory());
-  curveInput.dispatchEvent(new Event("input", { bubbles: true }));
-};
-addCurveInput();
+```
 
-const curves = Generators.input(curveInput);
-const addInput = Inputs.button("Add", { reduce: addCurveInput });
+<!-- Select line property used for different forecasts ... -->
+```js
+const available = ["Fixed", "Linestyle", "Color", "Opacity"];
+const forecastsInput = Inputs.select(available);
+const forecasts = Generators.input(forecastsInput);
+
+```
+
+<!-- ... observations ... -->
+```js
+const available = ["Fixed", "Linestyle", "Color", "Opacity"].filter(
+  (e) => (e == "Fixed") || (e != forecasts)
+);
+const observationsInput = Inputs.select(available);
+const observations = Generators.input(observationsInput);
+
+```
+
+<!-- ... regions ... -->
+```js
+const available = ["Fixed", "Linestyle", "Color", "Opacity"].filter(
+  (e) => (e == "Fixed") || ((e != forecasts) && (e != observations))
+);
+const regionsInput = Inputs.select(available);
+const regions = Generators.input(regionsInput);
+
+```
+
+<!--- ... and seasons. -->
+```js
+const available = ["Fixed", "Linestyle", "Color", "Opacity"].filter(
+  (e) => (e == "Fixed") || ((e != forecasts) && (e != observations) && (e != regions))
+);
+const seasonsInput = Inputs.select(available);
+const seasons = Generators.input(seasonsInput);
+
+```
+
+<!-- Forecast identifier(s) -->
+```js
+const forecastIdInput = (
+  forecasts == "Fixed" ?
+  Inputs.select(benchmarkDimensions.get("Forecast")) :
+  Inputs.form(Object.fromEntries(
+    Array.from(curveDimensions.get(forecasts).entries(), ([k, v], i) => 
+      [v, Inputs.select(
+        new Map([...benchmarkDimensions.get("Forecast"), ["", null]]),
+        { value: i == 0 ? "contrails-org" : null, label: k }
+      )]
+    )
+  ))
+);
+const forecastId = Generators.input(forecastIdInput);
+
+```
+
+<!-- Observations identifier(s) -->
+```js
+const observationIdInput = (
+  observations == "Fixed" ?
+  Inputs.select(benchmarkDimensions.get("Observations")) :
+  Inputs.form(Object.fromEntries(
+    Array.from(curveDimensions.get(observations).entries(), ([k, v], i) => 
+      [v, Inputs.select(
+        new Map([...benchmarkDimensions.get("Observations"), ["", null]]),
+        { value: i == 0 ? "iagos" : null, label: k }
+      )]
+    )
+  ))
+);
+const observationId = Generators.input(observationIdInput);
+
+```
+
+<!-- Region identifier(s) -->
+```js
+const regionIdInput = (
+  regions == "Fixed" ?
+  Inputs.select(benchmarkDimensions.get("Regions")) :
+  Inputs.form(Object.fromEntries(
+    Array.from(curveDimensions.get(regions).entries(), ([k, v], i) => 
+      [v, Inputs.select(
+        new Map([...benchmarkDimensions.get("Regions"), ["", null]]),
+        { value: i == 0 ? "global" : null, label: k }
+      )]
+    )
+  ))
+);
+const regionId = Generators.input(regionIdInput);
+
+```
+
+<!-- Season identifier(s) -->
+```js
+const seasonIdInput = (
+  seasons == "Fixed" ?
+  Inputs.select(benchmarkDimensions.get("Seasons")) :
+  Inputs.form(Object.fromEntries(
+    Array.from(curveDimensions.get(seasons).entries(), ([k, v], i) => 
+      [v, Inputs.select(
+        new Map([...benchmarkDimensions.get("Seasons"), ["", null]]),
+        { value: i == 0 ? "annual" : null, label: k }
+      )]
+    )
+  ))
+);
+const seasonId = Generators.input(seasonIdInput);
+
+```
+
+<!-- Assemble curves for plotting -->
+```js
+const properties = (mode, ids, name) =>
+  mode == "Fixed"
+    ? [{ [name]: ids }]
+    : Object.entries(ids)
+        .filter(([, v]) => v !== null)
+        .map(([k, v]) => ({ [mode.toLowerCase()]: k, [name]: v }));
+
+const defaults = { linestyle: "none", color: "#161a26", opacity: 1.0 };
+
+const curves = d3.cross(
+  properties(forecasts, forecastId, "forecast"),
+  properties(observations, observationId, "observations"),
+  properties(regions, regionId, "region"),
+  properties(seasons, seasonId, "season"),
+  (...parts) => Object.assign({}, defaults, ...parts)
+);
+
+```
+
+<!-- Assemble entries for legend -->
+```js
+const labelOf = (dim, value) =>
+  [...benchmarkDimensions.get(dim)].find(([, v]) => v === value)?.[0] ?? value;
+
+const legendEntries = [
+  [forecasts, forecastId, "Forecast"],
+  [observations, observationId, "Observations"],
+  [regions, regionId, "Regions"],
+  [seasons, seasonId, "Seasons"],
+]
+  .filter(([mode]) => mode != "Fixed")
+  .flatMap(([mode, ids, dim]) =>
+    Object.entries(ids)
+      .filter(([, v]) => v !== null)
+      .map(([k, v]) => ({
+        ...defaults,
+        [mode.toLowerCase()]: k,
+        label: labelOf(dim, v),
+      }))
+  );
 
 ```
 
@@ -134,9 +252,9 @@ const curveMarks = (curve) => {
       x: (d) => d.penalty * 100,
       y: (d) => d[`${curve.observations}_hit_rate`] * 100,
       stroke: curve.color,
-      strokeOpacity: curve.opacity,
+      strokeOpacity: +curve.opacity,
       strokeWidth: 2,
-      strokeDasharray: curve.stroke,
+      strokeDasharray: curve.linestyle,
       strokeLinecap: "round",
     }),
     Plot.dot(curveData, {
@@ -144,23 +262,23 @@ const curveMarks = (curve) => {
       y: (d) => d[`${curve.observations}_hit_rate`] * 100,
       r: 4,
       fill: curve.color,
-      fillOpacity: curve.opacity,
+      fillOpacity: +curve.opacity,
     }),
   ];
 };
 
-const legendMarks = (curve, i) => {
+const legendMarks = (legend, i) => {
   const y = 98 - 4 * i;
   return [
     Plot.line([[0.5, y], [1.5, y]], {
-      stroke: curve.color,
-      strokeOpacity: curve.opacity,
+      stroke: legend.color,
+      strokeOpacity: +legend.opacity,
       strokeWidth: 2,
-      strokeDasharray: curve.stroke,
+      strokeDasharray: legend.linestyle,
       strokeLinecap: "round",
     }),
-    Plot.text([curve], {
-      text: [curve.forecast],
+    Plot.text([legend], {
+      text: [legend.label],
       x: 2,
       y: y,
       fontSize: 13,
@@ -186,7 +304,7 @@ const marks = [
     textAnchor: "start",
   }),
   ...curves.map(curveMarks),
-  ...curves.map(legendMarks),
+  ...legendEntries.map(legendMarks),
 ];
 
 const chart = Plot.plot({
@@ -213,9 +331,30 @@ const chart = Plot.plot({
 
 ### `v2`
 
-<div class="card">
-  ${curveInput}
-  ${addInput}
+<div class="grid grid-cols-2" style="grid-auto-rows: auto;">
+  <div class="card">
+    Forecast
+    ${forecastsInput}
+    ${forecastIdInput}
+  </div>
+  
+  <div class="card">
+    Observations
+    ${observationsInput}
+    ${observationIdInput}
+  </div>
+  
+  <div class="card">
+    Regions
+    ${regionsInput}
+    ${regionIdInput}
+  </div>
+  
+  <div class="card">
+    Seasons
+    ${seasonsInput}
+    ${seasonIdInput}
+  </div>
 </div>
 
 <div class="card">

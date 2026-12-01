@@ -11,9 +11,6 @@ title: Oceanic Tracks, November 2026
 // See README for script tag required in post body.
 import "../@components/observer.js";
 
-// When embedded in a Notebook post, the post supplies the title and intro, so hide them here
-if (window.self !== window.top) document.documentElement.classList.add("embedded");
-
 import {createTracksMap} from "./components/tracks-map.js";
 import {legend} from "./components/legend.js";
 ```
@@ -26,10 +23,9 @@ const {days} = await FileAttachment("data/november.json").json();
 const allTracks = days.flatMap((d) => d.tracks);
 
 // Full track data (original route codes, flight levels, coordinates, sources); built by stage.py
-const downloads = html`<div class="downloads">
-  <a href=${FileAttachment("data/downloads/oceanic-tracks-2026-11.csv").href} download="oceanic-tracks-2026-11.csv">↓ Download data (CSV)</a>
-  <a href=${FileAttachment("data/downloads/oceanic-tracks-2026-11.json").href} download="oceanic-tracks-2026-11.json">↓ Download data (JSON)</a>
-</div>`;
+const csv = FileAttachment("data/downloads/oceanic-tracks-2026-11.csv").href;
+const json = FileAttachment("data/downloads/oceanic-tracks-2026-11.json").href;
+const downloads = html`Download data: <a href=${csv} download="oceanic-tracks-2026-11.csv">CSV</a>, <a href=${json} download="oceanic-tracks-2026-11.json">JSON</a>`;
 ```
 
 ```js
@@ -95,34 +91,24 @@ map.setTracks(day.tracks, {background: showMonth ? allTracks : []});
 const dayLabel = new Date(day.date).toLocaleDateString("en-GB", {weekday: "long", day: "numeric", month: "long", timeZone: "UTC"});
 ```
 
-<div class="standalone-intro">
+## Organized oceanic tracks, November 2026
 
-# Organized oceanic tracks, November 2026
-
-The North Atlantic and Pacific track systems are redrawn every day to follow the jet stream. Step through November to see how much they move. Hover over a track for its route, validity window and flight levels.
-
+<div class="small">
+The North Atlantic and Pacific tracks are redrawn every day to follow the jet stream. Step through November to see how much they move; hover over a track for its route, validity times and flight levels.
 </div>
-
-<div class="card">
-<figure>
 
 <div class="map-controls">${mapTypeInput}${viewButtons}</div>
 <div class="map-controls">${dayInput}${playButton}</div>
 
-## ${dayLabel}
+<div class="day-label">${dayLabel}</div>
 
 ${legend(day.tracks)}
 
 <div id="container"></div>
 
-<figcaption>
-  Each day shows the tracks whose validity starts that day (UTC); Pacific westbound tracks starting at 1900 run until 0800 the next morning. Pacific eastbound tracks are only available for 29 November (see below). Westbound tracks are blue and eastbound tracks are orange.<br/>
-  (Map: <a href="https://contrails.org">Contrails.org</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; track data: FAA track messages; basemap: <a href="https://www.naturalearthdata.com/">Natural Earth</a>; FIRs: <a href="https://observablehq.com/@openaviation/flight-information-regions">Open Aviation</a>)
-</figcaption>
-
-</figure>
-
-${downloads}
+<div class="small">
+Each day shows the tracks whose validity starts that day (UTC). Westbound tracks are blue and eastbound tracks orange; Pacific eastbound tracks are only available for 29 November.<br/>
+(Map: <a href="https://contrails.org">Contrails.org</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; track data: FAA track messages; basemap: <a href="https://www.naturalearthdata.com/">Natural Earth</a>; FIRs: <a href="https://observablehq.com/@openaviation/flight-information-regions">Open Aviation</a>)<br/>${downloads}
 </div>
 
 <details>

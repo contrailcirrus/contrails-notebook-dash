@@ -1,7 +1,8 @@
 /* Styles shared by the oceanic tracks pages */
 
 /* Controls: map type and view buttons on one row; day slider on the next */
-.map-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; margin-bottom: 0.4rem; }
+.map-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; margin: 0.6rem 0 0.4rem; }
+.map-controls + .map-controls { margin-top: 0; }
 .map-controls form { width: auto; margin: 0 !important; }
 .map-controls button { padding: 0.25em 0.6em; font-size: 13px; background: var(--theme-background); }
 .map-controls .view-buttons { display: flex; gap: 0.35rem; }
@@ -9,6 +10,9 @@
 .day-slider { flex: 1 1 12rem; }
 .day-slider input[type="number"] { display: none; }
 .day-slider input[type="range"] { width: 100%; max-width: none; }
+
+/* November page: the selected date */
+.day-label { margin-top: 0.4rem; font-weight: 600; }
 
 /* Legend: one short line per system */
 .legend { margin: 0.4rem 0; font-size: 13px; line-height: 1.6; }
@@ -31,21 +35,13 @@
 .track-label { font: 700 11px var(--sans-serif); text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff; }
 .fir-label { font: 9px var(--monospace); color: rgba(0, 0, 0, 0.45); }
 
-figcaption { font-size: 12px; }
+/* Notes under the map, in the same small type as the source line */
+details { margin-top: 1rem; font-size: 14px; }
 
-/* Data download links under the map (same style as the ContrailBench dashboards) */
-.downloads { display: flex; justify-content: flex-end; gap: 1rem; margin: 0.5rem 0 0; font-size: 12px; }
-.downloads a { color: var(--theme-foreground-muted); }
-
-/* Embedded in a Notebook post: the post has its own title and caption */
-.embedded .standalone-intro { display: none; }
-
-/* Phones: use the full width. No page margins or card padding; the map runs
-   edge to edge and the text around it keeps a small inset. */
+/* Phones: the map runs edge to edge; the text around it keeps a small inset */
 @media (max-width: 500px) {
   #observablehq-center { margin-left: 0; margin-right: 0; }
-  .card { padding: 0; border: none; border-radius: 0; background: none; }
-  .card figure > :not(#container), .card > :not(figure), details, .standalone-intro { padding-left: 10px; padding-right: 10px; }
+  #observablehq-main > :not(#container), #observablehq-footer { padding-left: 10px; padding-right: 10px; }
   #container { border-radius: 0; }
 }
 

@@ -22,10 +22,9 @@ const firsTopo = FileAttachment("../global-contrail-heatmap/data/firs.topojson")
 const {tracks} = await FileAttachment("data/tracks.json").json();
 
 // Full track data (original route codes, flight levels, coordinates, sources); built by stage.py
-const downloads = html`<div class="downloads">
-  <a href=${FileAttachment("data/downloads/oceanic-tracks-nat-2026-11-27-pacots-2026-11-29.csv").href} download="oceanic-tracks-nat-2026-11-27-pacots-2026-11-29.csv">↓ Download data (CSV)</a>
-  <a href=${FileAttachment("data/downloads/oceanic-tracks-nat-2026-11-27-pacots-2026-11-29.json").href} download="oceanic-tracks-nat-2026-11-27-pacots-2026-11-29.json">↓ Download data (JSON)</a>
-</div>`;
+const csv = FileAttachment("data/downloads/oceanic-tracks-nat-2026-11-27-pacots-2026-11-29.csv").href;
+const json = FileAttachment("data/downloads/oceanic-tracks-nat-2026-11-27-pacots-2026-11-29.json").href;
+const downloads = html`Download data: <a href=${csv} download="oceanic-tracks-nat-2026-11-27-pacots-2026-11-29.csv">CSV</a>, <a href=${json} download="oceanic-tracks-nat-2026-11-27-pacots-2026-11-29.json">JSON</a>`;
 ```
 
 ```js
@@ -49,12 +48,11 @@ const button = (text, view) => Object.assign(html`<button type="button">${text}<
 const viewButtons = html`<div class="view-buttons">${button("Both oceans", "both")}${button("North Atlantic", "atlantic")}${button("Pacific", "pacific")}</div>`;
 ```
 
-# Organized oceanic tracks
+## Organized oceanic tracks
 
-Each day, air traffic control publishes a set of tracks across the North Atlantic (NAT-OTS) and the North Pacific (PACOTS), placed to make the most of the jet stream. Hover over a track for its route, validity window and flight levels.
-
-<div class="card">
-<figure>
+<div class="small">
+North Atlantic tracks for 27 November 2026 and Pacific tracks for 29 November 2026. Westbound tracks are blue and eastbound tracks orange; hover over a track for its route, validity times and flight levels.
+</div>
 
 <div class="map-controls">${mapTypeInput}${viewButtons}</div>
 
@@ -62,14 +60,8 @@ ${legend(tracks)}
 
 <div id="container"></div>
 
-<figcaption>
-  Tracks change daily. This map shows North Atlantic tracks for <strong>27 November 2026</strong> (eastbound overnight, then westbound by day) and Pacific tracks for <strong>29 November 2026</strong>. Track labels mark each track's oceanic entry; westbound tracks are blue and eastbound tracks are orange.<br/>
-  (Map: <a href="https://contrails.org">Contrails.org</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; track data: FAA track messages; basemap: <a href="https://www.naturalearthdata.com/">Natural Earth</a>; FIRs: <a href="https://observablehq.com/@openaviation/flight-information-regions">Open Aviation</a>)
-</figcaption>
-
-</figure>
-
-${downloads}
+<div class="small">
+(Map: <a href="https://contrails.org">Contrails.org</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; track data: FAA track messages; basemap: <a href="https://www.naturalearthdata.com/">Natural Earth</a>; FIRs: <a href="https://observablehq.com/@openaviation/flight-information-regions">Open Aviation</a>)<br/>${downloads}
 </div>
 
 <details>

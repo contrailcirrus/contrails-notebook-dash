@@ -3,7 +3,7 @@
  "notes": [
   "One record per track. traffic_day groups tracks as on the map: NAT westbound tracks valid from that day's 1130Z, NAT eastbound tracks for the following night (valid from 0100Z the next day), and PACOTS tracks starting that day.",
   "route is the route as written in the track message. Waypoints are its tokens in order: named fixes (e.g. BALIX) or coordinates (NAT '60/20' = 60N 20W, '6030/40' = 60.5N 40W; PACOTS '42N160E').",
-  "lat/lon are decimal degrees (WGS 84), longitude -180 to 180. Named fixes are placed using FAA CIFP cycle 2612 and the UK and Ireland AIP ENR 4.4 (AIRAC 26 Nov 2026); fixes without public coordinates have empty lat/lon.",
+  "lat/lon are decimal degrees (WGS 84), longitude -180 to 180. Named fixes are placed using FAA CIFP cycle 2612 and the UK, Ireland and France AIP ENR 4.4 (AIRAC 26 Nov 2026); fixes without public coordinates have empty lat/lon.",
   "flight_levels are in hundreds of feet (340 = FL340), as listed in the NAT track message. PACOTS track NOTAMs do not list them.",
   "source is the official message (NOTAM number). NAT messages are from FAA's NAT feed (nms.aim.faa.gov), recovered from Internet Archive snapshots; PACOTS westbound from the FAA NOTAM Search archive (Oakland, KZAK). Records with verified = false are from an unofficial relay (flycharts.app) and could not be checked.",
   "Not for navigation. Map and data: Contrails.org, CC BY 4.0."

@@ -329,6 +329,11 @@
   "lat": 55.5,
   "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
  },
+ "ETIKI": {
+  "lon": -8.75,
+  "lat": 48.0,
+  "source": "France AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
  "ETILO": {
   "lon": -10.0,
   "lat": 57.5,
@@ -473,6 +478,11 @@
   "lon": -126.65667,
   "lat": 43.44,
   "source": "FAA CIFP cycle 2612"
+ },
+ "LAPEX": {
+  "lon": -8.0,
+  "lat": 47.0,
+  "source": "France AIP ENR 4.4, AIRAC 26 Nov 2026"
  },
  "LEKVA": {
   "lon": -14.0,
@@ -729,6 +739,11 @@
   "lat": 40.0,
   "source": "FAA CIFP cycle 2612"
  },
+ "REGHI": {
+  "lon": -8.0,
+  "lat": 48.0,
+  "source": "France AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
  "RELIC": {
   "lon": -52.0,
   "lat": 46.0,
@@ -773,6 +788,11 @@
   "lon": -165.94889,
   "lat": 58.88771,
   "source": "FAA CIFP cycle 2612"
+ },
+ "SEPAL": {
+  "lon": -8.75,
+  "lat": 47.0,
+  "source": "France AIP ENR 4.4, AIRAC 26 Nov 2026"
  },
  "SHENU": {
   "lon": -127.0,

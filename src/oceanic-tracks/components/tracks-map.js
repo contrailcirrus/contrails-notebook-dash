@@ -48,11 +48,19 @@ export function createTracksMap(container, {mapType, land, ocean, firs}) {
     style: {position: "relative"},
     views: mapType === "globe" ? new _GlobeView() : new MapView({repeat: true}),
     initialViewState: viewFor("both"),
-    controller: true,
+    controller: IS_TOUCH ? LOCKED : INTERACTIVE,
     pickingRadius: 5, // tracks are thin; make them easier to hover
     getTooltip: tooltip,
     onAfterRender: () => positionLabels(),
   });
+
+  const stopTapToMove = IS_TOUCH ? tapToMove(container, deck) : () => {};
+
+  // Redraw when the map's size settles or changes (e.g. the page stylesheet
+  // arriving after the map starts); otherwise a phone can show a stale first
+  // frame drawn at the wrong pixel ratio until the map is next moved.
+  const resizeObserver = new ResizeObserver(() => requestAnimationFrame(() => deck.redraw(true)));
+  resizeObserver.observe(container);
 
   // Labels are HTML positioned over the canvas, because deck.gl's TextLayer
   // doesn't draw on the globe view.
@@ -163,11 +171,64 @@ export function createTracksMap(container, {mapType, land, ocean, firs}) {
   }
 
   function destroy() {
+    stopTapToMove();
+    resizeObserver.disconnect();
     deck.finalize();
     container.innerHTML = "";
   }
 
   return {setTracks, flyTo, destroy};
+}
+
+// ----- Not trapping page scroll -----
+
+// The mouse wheel never zooms the map (it would hijack scrolling the post);
+// zoom with double-click, pinch or the view buttons instead.
+const INTERACTIVE = {scrollZoom: false, dragRotate: false, touchRotate: false, keyboard: false};
+const LOCKED = {...INTERACTIVE, dragPan: false, touchZoom: false, doubleClickZoom: false};
+const IS_TOUCH = window.matchMedia("(pointer: coarse)").matches;
+
+// On touch screens the map starts locked, so a swipe over it scrolls the page.
+// A tap unlocks it; tapping elsewhere or scrolling it out of view locks it again.
+// Returns a function that removes the listeners.
+function tapToMove(container, deck) {
+  const hint = document.createElement("div");
+  hint.className = "map-hint";
+  hint.textContent = "Tap the map to move it";
+  container.appendChild(hint);
+
+  const setLocked = (locked) => {
+    container.classList.toggle("locked", locked);
+    deck.setProps({controller: locked ? LOCKED : INTERACTIVE});
+  };
+  setLocked(true);
+
+  // A tap is a short press that barely moves (a swipe to scroll is not)
+  let down = null;
+  const onDown = (e) => {
+    down = {x: e.clientX, y: e.clientY, time: Date.now()};
+  };
+  const onUp = (e) => {
+    const isTap = down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 10 && Date.now() - down.time < 500;
+    if (isTap) setLocked(false);
+    down = null;
+  };
+  const onDocumentDown = (e) => {
+    if (!container.contains(e.target)) setLocked(true);
+  };
+  container.addEventListener("pointerdown", onDown, true);
+  container.addEventListener("pointerup", onUp, true);
+  document.addEventListener("pointerdown", onDocumentDown);
+
+  // Inside an embedded post, taps outside the iframe never reach us, so also
+  // lock when the map is mostly scrolled out of view
+  const observer = new IntersectionObserver(([entry]) => entry.intersectionRatio < 0.5 && setLocked(true), {threshold: 0.5});
+  observer.observe(container);
+
+  return () => {
+    document.removeEventListener("pointerdown", onDocumentDown);
+    observer.disconnect();
+  };
 }
 
 // ----- Helpers -----

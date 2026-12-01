@@ -35,7 +35,7 @@ const firs = {...allFirs, features: allFirs.features.filter((f) => f.properties.
 ```
 
 ```js
-const mapTypeInput = Inputs.radio(["globe", "flat"], {value: "flat", label: "Map type"});
+const mapTypeInput = Inputs.radio(["globe", "flat"], {value: "flat"});
 const mapType = Generators.input(mapTypeInput);
 ```
 
@@ -46,7 +46,7 @@ map.setTracks(tracks);
 invalidation.then(() => map.destroy());
 
 const button = (text, view) => Object.assign(html`<button type="button">${text}</button>`, {onclick: () => map.flyTo(view)});
-const viewButtons = html`<div>${button("Both oceans", "both")}${button("North Atlantic", "atlantic")}${button("Pacific", "pacific")}</div>`;
+const viewButtons = html`<div class="view-buttons">${button("Both oceans", "both")}${button("North Atlantic", "atlantic")}${button("Pacific", "pacific")}</div>`;
 ```
 
 # Organized oceanic tracks

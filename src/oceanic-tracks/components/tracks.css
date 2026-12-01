@@ -15,8 +15,10 @@
 .day-label { margin-top: 0.4rem; font-weight: 600; }
 
 /* Legend: one short line per system */
-.legend { margin: 0.4rem 0; font-size: 13px; line-height: 1.6; }
-.legend-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.35rem; }
+/* Legend: a grid of system | westbound | eastbound, so the columns line up */
+.legend { display: grid; grid-template-columns: repeat(3, max-content); gap: 0 1rem; margin: 0.4rem 0; font-size: 13px; line-height: 1.6; }
+.legend-line { display: contents; }
+.legend-line > span { white-space: nowrap; }
 .legend-line svg { vertical-align: middle; }
 .legend-line .unavailable { color: var(--theme-foreground-faint); }
 
@@ -43,6 +45,9 @@ details { margin-top: 1rem; font-size: 14px; }
   #observablehq-center { margin-left: 0; margin-right: 0; }
   #observablehq-main > :not(#container), #observablehq-footer { padding-left: 10px; padding-right: 10px; }
   #container { border-radius: 0; }
+  /* Legend: eastbound on its own line, under westbound */
+  .legend { grid-template-columns: max-content max-content; }
+  .legend .Eastbound { grid-column: 2; }
 }
 
 /* Hover over, click or tap the system abbreviations in the legend for their

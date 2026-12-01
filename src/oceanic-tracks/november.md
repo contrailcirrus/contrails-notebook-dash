@@ -107,7 +107,7 @@ ${legend(day.tracks)}
 <div id="container"></div>
 
 <div class="small">
-Each day shows the tracks whose validity starts that day (UTC). Westbound tracks are blue and eastbound tracks orange; Pacific eastbound tracks are only available for 29 November.<br/>
+Each day shows the tracks whose validity starts that day.<br/>
 (Map: <a href="https://contrails.org">Contrails.org</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; track data: FAA track messages; basemap: <a href="https://www.naturalearthdata.com/">Natural Earth</a>; FIRs: <a href="https://observablehq.com/@openaviation/flight-information-regions">Open Aviation</a>)<br/>${downloads}
 </div>
 

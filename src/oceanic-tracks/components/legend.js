@@ -33,34 +33,33 @@ export function formatWindow(from, to) {
   return `${hhmm(a)} UTC ${dayMonth(a)} – ${hhmm(b)} UTC ${dayMonth(b)}`;
 }
 
-// One short line per system, e.g.
-//   "NAT-OTS: ── West 1130–1900 · ── East 0100–0800 UTC"
-// Each direction shows the validity hours most of its tracks share (tooltips
-// give each track's own window). As in railway timetables, "(+1)" marks a time
-// on the following day, e.g. "1900–0800(+1)". A direction with no tracks that
-// day is greyed out.
+// One line per system, e.g.
+//   "NAT-OTS: ── Westbound 1130–1900 UTC   ── Eastbound 0100–0800 UTC"
+// laid out as a grid (see tracks.css) so the directions line up across systems,
+// and on phones eastbound drops to its own line under westbound. Each direction
+// shows the validity hours most of its tracks share (tooltips give each track's
+// own window). As in railway timetables, "(+1)" marks a time on the following
+// day, e.g. "1900 UTC–0800(+1) UTC". A direction with no tracks that day is
+// greyed out.
 export function legend(tracks) {
   return html`<div class="legend">
-    ${d3.groups(tracks, (t) => t.system).map(([system, systemTracks]) => {
-      const parts = ["Westbound", "Eastbound"].map((direction) => {
+    ${d3.groups(tracks, (t) => t.system).map(([system, systemTracks]) => html`<div class="legend-line">
+      <strong><abbr tabindex="0" data-full=${SYSTEM_NAMES[system]} aria-description=${SYSTEM_NAMES[system]}>${system}</abbr>:</strong>
+      ${["Westbound", "Eastbound"].map((direction) => {
         const group = systemTracks.filter((t) => t.direction === direction);
-        const name = direction.replace("bound", "");
         if (!group.length) {
-          return html`<span class="unavailable">${swatch(direction, {muted: true})} ${name} unavailable</span>`;
+          return html`<span class="unavailable ${direction}">${swatch(direction, {muted: true})} ${direction} unavailable</span>`;
         }
-        return html`<span>${swatch(direction)} ${name} ${hours(usualWindow(group))}</span>`;
-      });
-      return html`<div class="legend-line">
-        <strong><abbr tabindex="0" data-full=${SYSTEM_NAMES[system]} aria-description=${SYSTEM_NAMES[system]}>${system}</abbr>:</strong> ${parts[0]} · ${parts[1]} UTC
-      </div>`;
-    })}
+        return html`<span class=${direction}>${swatch(direction)} ${direction} ${hours(usualWindow(group))}</span>`;
+      })}
+    </div>`)}
   </div>`;
 }
 
-// "1130–1900", or "1900–0800(+1)" when the window ends the next day
+// "1130 UTC–1900 UTC", or "1900 UTC–0800(+1) UTC" when the window ends the next day
 function hours(t) {
   const plusOne = dateOnly(t.valid_to_utc) > dateOnly(t.valid_from_utc) ? "(+1)" : "";
-  return `${hhmm(parseUtc(t.valid_from_utc))}–${hhmm(parseUtc(t.valid_to_utc))}${plusOne}`;
+  return `${hhmm(parseUtc(t.valid_from_utc))} UTC–${hhmm(parseUtc(t.valid_to_utc))}${plusOne} UTC`;
 }
 
 // A track whose validity window is the one most tracks in the group share

@@ -23,7 +23,7 @@ D+1 0100Z), and the PACOTS westbound tracks that start on D.
   for PACOTS eastbound on 29 Nov (issued by Fukuoka, not available from FAA), and
   marked `verified: false`.
 - `fixes.json`: named fixes resolved from FAA CIFP cycle 2612 and the UK and
-  Ireland AIP ENR 4.4 (AIRAC 26 Nov 2026).
+  Ireland AIP ENR 4.4, and France AIP ENR 4.4 for the Brest boundary points (all AIRAC 26 Nov 2026).
 
 ## Run
 
@@ -271,7 +271,7 @@ DOWNLOAD_NOTES = [
     "route is the route as written in the track message. Waypoints are its tokens in order: named fixes (e.g. BALIX) "
     "or coordinates (NAT '60/20' = 60N 20W, '6030/40' = 60.5N 40W; PACOTS '42N160E').",
     "lat/lon are decimal degrees (WGS 84), longitude -180 to 180. Named fixes are placed using FAA CIFP cycle 2612 and the "
-    "UK and Ireland AIP ENR 4.4 (AIRAC 26 Nov 2026); fixes without public coordinates have empty lat/lon.",
+    "UK, Ireland and France AIP ENR 4.4 (AIRAC 26 Nov 2026); fixes without public coordinates have empty lat/lon.",
     "flight_levels are in hundreds of feet (340 = FL340), as listed in the NAT track message. PACOTS track NOTAMs do not list them.",
     "source is the official message (NOTAM number). NAT messages are from FAA's NAT feed (nms.aim.faa.gov), recovered from "
     "Internet Archive snapshots; PACOTS westbound from the FAA NOTAM Search archive (Oakland, KZAK). "

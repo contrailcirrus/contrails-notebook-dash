@@ -116,7 +116,7 @@ ${legend(day.tracks)}
 <div id="container"></div>
 
 <figcaption>
-  Each day shows that day's North Atlantic westbound tracks, the eastbound tracks for the night that follows, and the Pacific tracks that start that day. Pacific eastbound tracks are only available for 29 November (see below). Westbound tracks are solid and eastbound tracks are dashed.<br/>
+  Each day shows that day's North Atlantic westbound tracks, the eastbound tracks for the night that follows, and the Pacific tracks that start that day. Pacific eastbound tracks are only available for 29 November (see below). Westbound tracks are blue and eastbound tracks are orange.<br/>
   (Map: <a href="https://contrails.org">Contrails.org</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; track data: FAA track messages; basemap: <a href="https://www.naturalearthdata.com/">Natural Earth</a>; FIRs: <a href="https://observablehq.com/@openaviation/flight-information-regions">Open Aviation</a>)
 </figcaption>
 
@@ -127,6 +127,8 @@ ${downloads}
 
 <details>
 <summary>About the data</summary>
+
+The tracks come from two organized track systems. **NAT-OTS** is the North Atlantic Organized Track System, published twice a day by Shanwick (UK and Ireland) and Gander (Canada) oceanic control: westbound tracks for the daytime flow from Europe, eastbound tracks for the overnight flow from North America. **PACOTS** is the Pacific Organized Track System, published by Oakland (USA) and Fukuoka (Japan) for flights between North America, Hawaii and Asia. Both are redrawn daily to make the most of the jet stream. All times are UTC.
 
 NAT-OTS tracks are from the Shanwick (EGGX) and Gander (CZQX) track messages as published by the FAA, recovered from [Internet Archive copies](https://web.archive.org/web/202611*/https://nms.aim.faa.gov/datanat/nat.json) of its feed. PACOTS westbound tracks are from Oakland (KZAK) track NOTAMs in the [FAA NOTAM Search](https://notams.aim.faa.gov/notamSearch/) archive. PACOTS eastbound tracks are issued by Fukuoka and are not published through the FAA, so no official copy could be found for November. Those for 29 November come from an unofficial relay of the track messages (flycharts.app) and could not be checked; on other days the legend shows them as unavailable.
 

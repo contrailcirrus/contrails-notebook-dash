@@ -6,13 +6,12 @@
 //   map.flyTo("atlantic");
 //   map.destroy();
 
-// deck.gl's standalone bundle defines `globalThis.deck` and includes
-// PathStyleExtension (for dashed lines). Plain `npm:deck.gl` resolves to an
+// deck.gl's standalone bundle defines `globalThis.deck`. Plain `npm:deck.gl` resolves to an
 // ESM build that jsDelivr currently fails to produce.
 import "npm:deck.gl@9.3.3/dist.min.js";
 import {TRACK_STYLE, formatWindow} from "./legend.js";
 
-const {DeckGL, _GlobeView, MapView, GeoJsonLayer, PathLayer, LinearInterpolator, PathStyleExtension} = globalThis.deck;
+const {DeckGL, _GlobeView, MapView, GeoJsonLayer, PathLayer, LinearInterpolator} = globalThis.deck;
 
 // Tracks are drawn slightly above the surface so they sit over the basemap
 // while the far side of the globe still hides them.
@@ -43,11 +42,21 @@ export function createTracksMap(container, {mapType, land, ocean, firs}) {
     return {...v, zoom: v.zoom + shrink, minZoom: 0, maxZoom: 6};
   };
 
+  // The page owns the view state: deck.gl reports every move (drag, zoom or a
+  // fly-to step) and we hand it straight back. flyTo() then just sets a new
+  // target, which works however many times the buttons are pressed.
+  let viewState = viewFor("both");
+  const setViewState = (next) => {
+    viewState = next;
+    deck.setProps({viewState});
+  };
+
   const deck = new DeckGL({
     container,
     style: {position: "relative"},
     views: mapType === "globe" ? new _GlobeView() : new MapView({repeat: true}),
-    initialViewState: viewFor("both"),
+    viewState,
+    onViewStateChange: ({viewState: next}) => setViewState(next),
     controller: IS_TOUCH ? LOCKED : INTERACTIVE,
     pickingRadius: 5, // tracks are thin; make them easier to hover
     getTooltip: tooltip,
@@ -122,27 +131,36 @@ export function createTracksMap(container, {mapType, land, ocean, firs}) {
           capRounded: true,
           autoHighlight: true,
           highlightColor: [22, 36, 64, 255],
-          getDashArray: (t) => TRACK_STYLE[t.direction].dash,
-          dashJustified: true,
-          dashGapPickable: true,
-          extensions: [new PathStyleExtension({dash: true})],
         }),
       ],
     });
   }
 
+  // Runs after every frame. It must never throw: an error here breaks
+  // deck.gl's render loop, and the map then stops responding to the buttons.
   function positionLabels() {
     const vp = deck.getViewports()[0];
     if (!vp) return;
-    for (const l of firLabels) place(l, vp, vp.zoom >= FIR_LABEL_MIN_ZOOM);
-    for (const l of trackLabels) place(l, vp, true);
+    for (const l of firLabels) placeSafely(l, vp, vp.zoom >= FIR_LABEL_MIN_ZOOM);
+    for (const l of trackLabels) placeSafely(l, vp, true);
+  }
+
+  function placeSafely(l, vp, wanted) {
+    try {
+      place(l, vp, wanted);
+    } catch {
+      l.el.style.display = "none";
+    }
   }
 
   function place(l, vp, wanted) {
     const [lon, lat] = l.at;
-    // On the globe, hide labels on (or near) the far side
+    // On the globe, hide labels on (or near) the far side. The flat (Web
+    // Mercator) map can't project points near the poles, e.g. the centre of
+    // a FIR that reaches the North Pole.
     const onFarSide = mapType === "globe" && angularDistance(lon, lat, vp.longitude, vp.latitude) > 80;
-    if (!wanted || onFarSide) {
+    const offFlatMap = mapType !== "globe" && Math.abs(lat) > 85;
+    if (!wanted || onFarSide || offFlatMap) {
       l.el.style.display = "none";
       return;
     }
@@ -161,12 +179,10 @@ export function createTracksMap(container, {mapType, land, ocean, firs}) {
   }
 
   function flyTo(key) {
-    deck.setProps({
-      initialViewState: {
-        ...viewFor(key),
-        transitionDuration: 1200,
-        transitionInterpolator: new LinearInterpolator(["longitude", "latitude", "zoom"]),
-      },
+    setViewState({
+      ...viewFor(key),
+      transitionDuration: 1200,
+      transitionInterpolator: new LinearInterpolator(["longitude", "latitude", "zoom"]),
     });
   }
 

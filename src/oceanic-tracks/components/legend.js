@@ -3,12 +3,17 @@
 import * as d3 from "npm:d3";
 import {html, svg} from "npm:htl";
 
-// Direction is shown by colour AND line style (westbound solid, eastbound
-// dashed) so the map still reads in grayscale and for colour-blind viewers.
-// Colours are the dash brand palette (tropo blue, solar orange; see style.css).
+// Direction is shown by colour: westbound blue, eastbound orange
+// (the dash brand palette, tropo blue and solar orange; see style.css).
 export const TRACK_STYLE = {
-  Westbound: {rgb: [16, 147, 255], hex: "#1093ff", dash: [0, 0]},
-  Eastbound: {rgb: [242, 100, 0], hex: "#f26400", dash: [5, 3]},
+  Westbound: {rgb: [16, 147, 255], hex: "#1093ff"},
+  Eastbound: {rgb: [242, 100, 0], hex: "#f26400"},
+};
+
+// Full names, shown when hovering over the abbreviations
+export const SYSTEM_NAMES = {
+  "NAT-OTS": "North Atlantic Organized Track System",
+  PACOTS: "Pacific Organized Track System",
 };
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -17,6 +22,7 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const parseUtc = (s) => new Date(s.replace(/Z$/, ":00Z"));
 const hhmm = (d) => d.toISOString().slice(11, 16).replace(":", "");
 const dayMonth = (d) => `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+const dateOnly = (s) => s.slice(0, 10);
 
 // "1130–1900 UTC (27 Nov)" or "1900 UTC 29 Nov – 0800 UTC 30 Nov"
 export function formatWindow(from, to) {
@@ -26,36 +32,46 @@ export function formatWindow(from, to) {
   return `${hhmm(a)} UTC ${dayMonth(a)} – ${hhmm(b)} UTC ${dayMonth(b)}`;
 }
 
-// One short line per system, e.g. "NAT-OTS: ── W 1130–1900 · ┄ E 0100–0800 UTC".
+// One short line per system, e.g.
+//   "NAT-OTS: ── West 1130–1900 · ── East 0100–0800 next day UTC"
 // Each direction shows the validity hours most of its tracks share (tooltips
-// give each track's own window). A direction with no tracks that day is greyed out.
+// give each track's own window). "next day" marks a window that ends on the
+// day after the system's first track starts. A direction with no tracks that
+// day is greyed out.
 export function legend(tracks) {
   return html`<div class="legend">
     ${d3.groups(tracks, (t) => t.system).map(([system, systemTracks]) => {
+      const firstDay = d3.min(systemTracks, (t) => dateOnly(t.valid_from_utc));
       const parts = ["Westbound", "Eastbound"].map((direction) => {
         const group = systemTracks.filter((t) => t.direction === direction);
-        const letter = direction[0];
+        const name = direction.replace("bound", "");
         if (!group.length) {
-          return html`<span class="unavailable">${swatch(direction, {muted: true})} ${letter} unavailable</span>`;
+          return html`<span class="unavailable">${swatch(direction, {muted: true})} ${name} unavailable</span>`;
         }
-        return html`<span>${swatch(direction)} ${letter} ${usualHours(group)}</span>`;
+        const usual = usualWindow(group);
+        const nextDay = dateOnly(usual.valid_to_utc) > firstDay ? " next day" : "";
+        return html`<span>${swatch(direction)} ${name} ${hours(usual)}${nextDay}</span>`;
       });
-      return html`<div class="legend-line"><strong>${system}:</strong> ${parts[0]} · ${parts[1]} UTC</div>`;
+      return html`<div class="legend-line">
+        <strong><abbr title=${SYSTEM_NAMES[system]}>${system}</abbr>:</strong> ${parts[0]} · ${parts[1]} UTC
+      </div>`;
     })}
   </div>`;
 }
 
-// "1130–1900": the validity hours most tracks in the group share
-function usualHours(group) {
-  const hours = (t) => `${hhmm(parseUtc(t.valid_from_utc))}–${hhmm(parseUtc(t.valid_to_utc))}`;
-  return d3.greatest(d3.rollups(group, (v) => v.length, hours), (d) => d[1])[0];
+const hours = (t) => `${hhmm(parseUtc(t.valid_from_utc))}–${hhmm(parseUtc(t.valid_to_utc))}`;
+
+// A track whose validity window is the one most tracks in the group share
+function usualWindow(group) {
+  const key = (t) => `${t.valid_from_utc}|${t.valid_to_utc}`;
+  const commonest = d3.greatest(d3.rollups(group, (v) => v.length, key), (d) => d[1])[0];
+  return group.find((t) => key(t) === commonest);
 }
 
-// Short line sample matching the map: westbound solid, eastbound dashed
+// Short line sample in the track's colour
 function swatch(direction, {muted = false} = {}) {
   const hex = muted ? "#bbb" : TRACK_STYLE[direction].hex;
-  const dash = direction === "Eastbound" ? "4 3" : "none";
   return svg`<svg width="22" height="8" aria-hidden="true">
-    <line x1="1" y1="4" x2="21" y2="4" stroke=${hex} stroke-width="2.5" stroke-dasharray=${dash} />
+    <line x1="1" y1="4" x2="21" y2="4" stroke=${hex} stroke-width="2.5" />
   </svg>`;
 }

@@ -48,3 +48,6 @@ figcaption { font-size: 12px; }
   .card figure > :not(#container), .card > :not(figure), details, .standalone-intro { padding-left: 10px; padding-right: 10px; }
   #container { border-radius: 0; }
 }
+
+/* Hover the system abbreviations in the legend for their full names */
+.legend abbr { text-decoration: underline dotted; cursor: help; }

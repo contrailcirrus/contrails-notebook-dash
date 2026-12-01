@@ -63,7 +63,7 @@ ${legend(tracks)}
 <div id="container"></div>
 
 <figcaption>
-  Tracks change daily. This map shows North Atlantic tracks for <strong>27 November 2026</strong> (westbound by day, then eastbound overnight) and Pacific tracks for <strong>29 November 2026</strong>. Track labels mark each track's oceanic entry; westbound tracks are solid and eastbound tracks are dashed.<br/>
+  Tracks change daily. This map shows North Atlantic tracks for <strong>27 November 2026</strong> (westbound by day, then eastbound overnight) and Pacific tracks for <strong>29 November 2026</strong>. Track labels mark each track's oceanic entry; westbound tracks are blue and eastbound tracks are orange.<br/>
   (Map: <a href="https://contrails.org">Contrails.org</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; track data: FAA track messages; basemap: <a href="https://www.naturalearthdata.com/">Natural Earth</a>; FIRs: <a href="https://observablehq.com/@openaviation/flight-information-regions">Open Aviation</a>)
 </figcaption>
 
@@ -74,6 +74,8 @@ ${downloads}
 
 <details>
 <summary>About the data</summary>
+
+The tracks come from two organized track systems. **NAT-OTS** is the North Atlantic Organized Track System, published twice a day by Shanwick (UK and Ireland) and Gander (Canada) oceanic control: westbound tracks for the daytime flow from Europe, eastbound tracks for the overnight flow from North America. **PACOTS** is the Pacific Organized Track System, published by Oakland (USA) and Fukuoka (Japan) for flights between North America, Hawaii and Asia. Both are redrawn daily to make the most of the jet stream. All times are UTC.
 
 NAT-OTS tracks are from the Shanwick (EGGX 1127/26) and Gander (CZQX 1128/26) track messages, as published by the FAA and preserved by the [Internet Archive](https://web.archive.org/web/20261127212022/https://nms.aim.faa.gov/datanat/nat.json). PACOTS westbound tracks are from Oakland (KZAK) TDM NOTAMs A5695/26–A5700/26, also published by the FAA. PACOTS eastbound tracks are issued by Fukuoka and are not available from the FAA, so they could not be checked against an official message.
 

@@ -33,24 +33,21 @@ export function formatWindow(from, to) {
 }
 
 // One short line per system, e.g.
-//   "NAT-OTS: ── West 1130–1900 · ── East 0100–0800 next day UTC"
+//   "NAT-OTS: ── West 1130–1900 · ── East 0100–0800 UTC"
 // Each direction shows the validity hours most of its tracks share (tooltips
-// give each track's own window). "next day" marks a window that ends on the
-// day after the system's first track starts. A direction with no tracks that
+// give each track's own window). As in railway timetables, "(+1)" marks a time
+// on the following day, e.g. "1900–0800(+1)". A direction with no tracks that
 // day is greyed out.
 export function legend(tracks) {
   return html`<div class="legend">
     ${d3.groups(tracks, (t) => t.system).map(([system, systemTracks]) => {
-      const firstDay = d3.min(systemTracks, (t) => dateOnly(t.valid_from_utc));
       const parts = ["Westbound", "Eastbound"].map((direction) => {
         const group = systemTracks.filter((t) => t.direction === direction);
         const name = direction.replace("bound", "");
         if (!group.length) {
           return html`<span class="unavailable">${swatch(direction, {muted: true})} ${name} unavailable</span>`;
         }
-        const usual = usualWindow(group);
-        const nextDay = dateOnly(usual.valid_to_utc) > firstDay ? " next day" : "";
-        return html`<span>${swatch(direction)} ${name} ${hours(usual)}${nextDay}</span>`;
+        return html`<span>${swatch(direction)} ${name} ${hours(usualWindow(group))}</span>`;
       });
       return html`<div class="legend-line">
         <strong><abbr title=${SYSTEM_NAMES[system]}>${system}</abbr>:</strong> ${parts[0]} · ${parts[1]} UTC
@@ -59,7 +56,11 @@ export function legend(tracks) {
   </div>`;
 }
 
-const hours = (t) => `${hhmm(parseUtc(t.valid_from_utc))}–${hhmm(parseUtc(t.valid_to_utc))}`;
+// "1130–1900", or "1900–0800(+1)" when the window ends the next day
+function hours(t) {
+  const plusOne = dateOnly(t.valid_to_utc) > dateOnly(t.valid_from_utc) ? "(+1)" : "";
+  return `${hhmm(parseUtc(t.valid_from_utc))}–${hhmm(parseUtc(t.valid_to_utc))}${plusOne}`;
+}
 
 // A track whose validity window is the one most tracks in the group share
 function usualWindow(group) {

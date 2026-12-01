@@ -116,7 +116,7 @@ ${legend(day.tracks)}
 <div id="container"></div>
 
 <figcaption>
-  Each day shows that day's North Atlantic westbound tracks, the eastbound tracks for the night that follows, and the Pacific tracks that start that day. Pacific eastbound tracks are only available for 29 November (see below). Westbound tracks are blue and eastbound tracks are orange.<br/>
+  Each day shows the tracks whose validity starts that day (UTC); Pacific westbound tracks starting at 1900 run until 0800 the next morning. Pacific eastbound tracks are only available for 29 November (see below). Westbound tracks are blue and eastbound tracks are orange.<br/>
   (Map: <a href="https://contrails.org">Contrails.org</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; track data: FAA track messages; basemap: <a href="https://www.naturalearthdata.com/">Natural Earth</a>; FIRs: <a href="https://observablehq.com/@openaviation/flight-information-regions">Open Aviation</a>)
 </figcaption>
 
@@ -132,7 +132,7 @@ The tracks come from two organized track systems. **NAT-OTS** is the North Atlan
 
 NAT-OTS tracks are from the Shanwick (EGGX) and Gander (CZQX) track messages as published by the FAA, recovered from [Internet Archive copies](https://web.archive.org/web/202611*/https://nms.aim.faa.gov/datanat/nat.json) of its feed. PACOTS westbound tracks are from Oakland (KZAK) track NOTAMs in the [FAA NOTAM Search](https://notams.aim.faa.gov/notamSearch/) archive. PACOTS eastbound tracks are issued by Fukuoka and are not published through the FAA, so no official copy could be found for November. Those for 29 November come from an unofficial relay of the track messages (flycharts.app) and could not be checked; on other days the legend shows them as unavailable.
 
-Named fixes are placed using FAA CIFP (cycle 2612) and the UK, Ireland and France AIPs (ENR 4.4, AIRAC 26 November 2026). Some fixes in Japanese, Taiwanese and Canadian airspace (${[...new Set(allTracks.flatMap((t) => t.unresolved_fixes))].sort().join(", ")}) have no public coordinates, so those tracks stop at their last published position.
+Named fixes are placed using FAA CIFP (cycle 2612) and the UK, Ireland and France AIPs (ENR 4.4, AIRAC 26 November 2026). Fixes in Japanese airspace, and JOWEN off British Columbia, have no public official source (Japan's AIP needs a login), so their positions are from [OpenNav](https://opennav.com), an unofficial navigation-data site. They fit the published routes, but treat them as approximate; a track's tooltip says when it uses them, and the downloads mark them as unofficial.
 
 To see how far the tracks move over the month, draw every November track faintly under the selected day: ${showMonthInput}
 

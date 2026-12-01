@@ -9,9 +9,8 @@ Builds, from the track messages in `data/raw/`:
                         (one object per track), with route codes, flight levels,
                         coordinates and sources, offered as downloads on the pages
 
-A "day" D holds the tracks that serve that day's traffic: NAT westbound tracks
-valid from D 1130Z, the NAT eastbound tracks for the following night (valid from
-D+1 0100Z), and the PACOTS westbound tracks that start on D.
+A day D holds the tracks whose validity starts on D (UTC). Only the PACOTS
+westbound tracks that start at 1900Z run past midnight, until 0800Z on D+1.
 
 ## Inputs (all in `data/`)
 
@@ -24,6 +23,8 @@ D+1 0100Z), and the PACOTS westbound tracks that start on D.
   marked `verified: false`.
 - `fixes.json`: named fixes resolved from FAA CIFP cycle 2612 and the UK and
   Ireland AIP ENR 4.4, and France AIP ENR 4.4 for the Brest boundary points (all AIRAC 26 Nov 2026).
+  Japanese fixes and JOWEN have no public official source; their positions are from
+  OpenNav (unofficial) and are flagged as such on the map and in the downloads.
 
 ## Run
 
@@ -37,7 +38,7 @@ $ python3 stage.py
 import csv
 import json
 import re
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 
 DATA = Path(__file__).parent / "data"
@@ -176,6 +177,7 @@ def add_paths(tracks, fixes):
         t["waypoints"] = route_waypoints(t["route"], fixes, t["system"])
         t["path"] = route_to_path(t["waypoints"])
         t["unresolved_fixes"] = [w["name"] for w in t["waypoints"] if w["lat"] is None]
+        t["unofficial_fixes"] = [w["name"] for w in t["waypoints"] if w["coordinate_source"].startswith("OpenNav")]
         t["verified"] = t["official_source"] is not None
     return tracks
 
@@ -183,18 +185,14 @@ def add_paths(tracks, fixes):
 # ----- Grouping tracks by day -----
 
 
-def traffic_day(t):
-    """The day a track serves: NAT eastbound tracks (valid from 0100Z) belong to
-    the previous day's traffic; everything else to the day it starts."""
-    start = date.fromisoformat(t["valid_from_utc"][:10])
-    if t["system"] == "NAT-OTS" and t["direction"] == "Eastbound":
-        start -= timedelta(days=1)
-    return start.isoformat()
+def start_day(t):
+    """The UTC date a track's validity starts, e.g. '2026-11-29'."""
+    return t["valid_from_utc"][:10]
 
 
 def tracks_for(day, tracks, systems=("NAT-OTS", "PACOTS")):
     order = {"Westbound": 0, "Eastbound": 1}
-    found = [t for t in tracks if traffic_day(t) == day and t["system"] in systems]
+    found = [t for t in tracks if start_day(t) == day and t["system"] in systems]
     return sorted(found, key=lambda t: (t["system"] != "NAT-OTS", order[t["direction"]], t["id"]))
 
 
@@ -266,12 +264,14 @@ def for_map(tracks):
 # ----- Downloads -----
 
 DOWNLOAD_NOTES = [
-    "One record per track. traffic_day groups tracks as on the map: NAT westbound tracks valid from that day's 1130Z, "
-    "NAT eastbound tracks for the following night (valid from 0100Z the next day), and PACOTS tracks starting that day.",
+    "One record per track. date is the UTC date the track's validity starts, as on the map. "
+    "PACOTS westbound tracks starting at 1900Z run until 0800Z the next day.",
     "route is the route as written in the track message. Waypoints are its tokens in order: named fixes (e.g. BALIX) "
     "or coordinates (NAT '60/20' = 60N 20W, '6030/40' = 60.5N 40W; PACOTS '42N160E').",
     "lat/lon are decimal degrees (WGS 84), longitude -180 to 180. Named fixes are placed using FAA CIFP cycle 2612 and the "
-    "UK, Ireland and France AIP ENR 4.4 (AIRAC 26 Nov 2026); fixes without public coordinates have empty lat/lon.",
+    "UK, Ireland and France AIP ENR 4.4 (AIRAC 26 Nov 2026). Fixes in Japanese airspace and JOWEN (Canada) have no "
+    "public official source: their positions are from OpenNav (opennav.com), an unofficial navigation-data site, and "
+    "coordinate_source says so. Fixes with no position at all have empty lat/lon.",
     "flight_levels are in hundreds of feet (340 = FL340), as listed in the NAT track message. PACOTS track NOTAMs do not list them.",
     "source is the official message (NOTAM number). NAT messages are from FAA's NAT feed (nms.aim.faa.gov), recovered from "
     "Internet Archive snapshots; PACOTS westbound from the FAA NOTAM Search archive (Oakland, KZAK). "
@@ -282,7 +282,7 @@ DOWNLOAD_NOTES = [
 
 def download_record(t):
     return {
-        "traffic_day": traffic_day(t),
+        "date": start_day(t),
         "system": t["system"],
         "direction": t["direction"],
         "track": t["id"],
@@ -309,7 +309,7 @@ def write_downloads(name, tracks, description):
     doc = {"description": description, "notes": DOWNLOAD_NOTES, "tracks": records}
     (folder / f"{name}.json").write_text(json.dumps(doc, indent=1))
 
-    columns = ["traffic_day", "system", "direction", "track", "valid_from_utc", "valid_to_utc", "flight_levels",
+    columns = ["date", "system", "direction", "track", "valid_from_utc", "valid_to_utc", "flight_levels",
                "source", "verified", "waypoint_order", "waypoint", "lat", "lon", "coordinate_source"]
     with open(folder / f"{name}.csv", "w", newline="") as f:
         out = csv.writer(f)
@@ -317,7 +317,7 @@ def write_downloads(name, tracks, description):
         for r in records:
             levels = " ".join(map(str, r["flight_levels"])) if r["flight_levels"] else ""
             for i, w in enumerate(r["waypoints"], start=1):
-                out.writerow([r["traffic_day"], r["system"], r["direction"], r["track"], r["valid_from_utc"],
+                out.writerow([r["date"], r["system"], r["direction"], r["track"], r["valid_from_utc"],
                               r["valid_to_utc"], levels, r["source"], str(r["verified"]).lower(), i, w["name"], w["lat"], w["lon"],
                               w["coordinate_source"]])
 

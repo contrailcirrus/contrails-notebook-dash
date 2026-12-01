@@ -1,16 +1,16 @@
 {
  "description": "Organized oceanic tracks: NAT-OTS for 27 November 2026 and PACOTS for 29 November 2026 (Contrails.org oceanic tracks map).",
  "notes": [
-  "One record per track. traffic_day groups tracks as on the map: NAT westbound tracks valid from that day's 1130Z, NAT eastbound tracks for the following night (valid from 0100Z the next day), and PACOTS tracks starting that day.",
+  "One record per track. date is the UTC date the track's validity starts, as on the map. PACOTS westbound tracks starting at 1900Z run until 0800Z the next day.",
   "route is the route as written in the track message. Waypoints are its tokens in order: named fixes (e.g. BALIX) or coordinates (NAT '60/20' = 60N 20W, '6030/40' = 60.5N 40W; PACOTS '42N160E').",
-  "lat/lon are decimal degrees (WGS 84), longitude -180 to 180. Named fixes are placed using FAA CIFP cycle 2612 and the UK, Ireland and France AIP ENR 4.4 (AIRAC 26 Nov 2026); fixes without public coordinates have empty lat/lon.",
+  "lat/lon are decimal degrees (WGS 84), longitude -180 to 180. Named fixes are placed using FAA CIFP cycle 2612 and the UK, Ireland and France AIP ENR 4.4 (AIRAC 26 Nov 2026). Fixes in Japanese airspace and JOWEN (Canada) have no public official source: their positions are from OpenNav (opennav.com), an unofficial navigation-data site, and coordinate_source says so. Fixes with no position at all have empty lat/lon.",
   "flight_levels are in hundreds of feet (340 = FL340), as listed in the NAT track message. PACOTS track NOTAMs do not list them.",
   "source is the official message (NOTAM number). NAT messages are from FAA's NAT feed (nms.aim.faa.gov), recovered from Internet Archive snapshots; PACOTS westbound from the FAA NOTAM Search archive (Oakland, KZAK). Records with verified = false are from an unofficial relay (flycharts.app) and could not be checked.",
   "Not for navigation. Map and data: Contrails.org, CC BY 4.0."
  ],
  "tracks": [
   {
-   "traffic_day": "2026-11-27",
+   "date": "2026-11-27",
    "system": "NAT-OTS",
    "direction": "Westbound",
    "track": "A",
@@ -66,7 +66,7 @@
    "verified": true
   },
   {
-   "traffic_day": "2026-11-27",
+   "date": "2026-11-27",
    "system": "NAT-OTS",
    "direction": "Westbound",
    "track": "B",
@@ -124,7 +124,7 @@
    "verified": true
   },
   {
-   "traffic_day": "2026-11-27",
+   "date": "2026-11-27",
    "system": "NAT-OTS",
    "direction": "Westbound",
    "track": "C",
@@ -182,7 +182,7 @@
    "verified": true
   },
   {
-   "traffic_day": "2026-11-27",
+   "date": "2026-11-27",
    "system": "NAT-OTS",
    "direction": "Westbound",
    "track": "D",
@@ -240,7 +240,7 @@
    "verified": true
   },
   {
-   "traffic_day": "2026-11-27",
+   "date": "2026-11-27",
    "system": "NAT-OTS",
    "direction": "Westbound",
    "track": "E",
@@ -298,12 +298,12 @@
    "verified": true
   },
   {
-   "traffic_day": "2026-11-27",
+   "date": "2026-11-27",
    "system": "NAT-OTS",
    "direction": "Eastbound",
-   "track": "S",
-   "valid_from_utc": "2026-11-28T01:00Z",
-   "valid_to_utc": "2026-11-28T08:00Z",
+   "track": "T",
+   "valid_from_utc": "2026-11-27T01:00Z",
+   "valid_to_utc": "2026-11-27T08:00Z",
    "flight_levels": [
     340,
     350,
@@ -313,7 +313,199 @@
     390,
     400
    ],
-   "route": "JOOPY 49/50 50/40 51/30 53/20 MALOT GISTI",
+   "route": "TUDEP 52/50 53/40 54/30 55/20 RESNO NETKI",
+   "waypoints": [
+    {
+     "name": "TUDEP",
+     "lat": 51.16667,
+     "lon": -53.23333,
+     "coordinate_source": "FAA CIFP cycle 2612"
+    },
+    {
+     "name": "52/50",
+     "lat": 52.0,
+     "lon": -50.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "53/40",
+     "lat": 53.0,
+     "lon": -40.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "54/30",
+     "lat": 54.0,
+     "lon": -30.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "55/20",
+     "lat": 55.0,
+     "lon": -20.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "RESNO",
+     "lat": 55.0,
+     "lon": -15.0,
+     "coordinate_source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
+    },
+    {
+     "name": "NETKI",
+     "lat": 55.0,
+     "lon": -14.0,
+     "coordinate_source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
+    }
+   ],
+   "source": "CZQX 1127/26",
+   "verified": true
+  },
+  {
+   "date": "2026-11-27",
+   "system": "NAT-OTS",
+   "direction": "Eastbound",
+   "track": "U",
+   "valid_from_utc": "2026-11-27T01:00Z",
+   "valid_to_utc": "2026-11-27T08:00Z",
+   "flight_levels": [
+    340,
+    350,
+    360,
+    370,
+    380,
+    390,
+    400
+   ],
+   "route": "ALLRY 51/50 52/40 53/30 54/20 DOGAL BEXET",
+   "waypoints": [
+    {
+     "name": "ALLRY",
+     "lat": 50.5,
+     "lon": -52.0,
+     "coordinate_source": "FAA CIFP cycle 2612"
+    },
+    {
+     "name": "51/50",
+     "lat": 51.0,
+     "lon": -50.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "52/40",
+     "lat": 52.0,
+     "lon": -40.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "53/30",
+     "lat": 53.0,
+     "lon": -30.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "54/20",
+     "lat": 54.0,
+     "lon": -20.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "DOGAL",
+     "lat": 54.0,
+     "lon": -15.0,
+     "coordinate_source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
+    },
+    {
+     "name": "BEXET",
+     "lat": 54.0,
+     "lon": -14.0,
+     "coordinate_source": "Ireland AIP ENR 4.4, AIRAC 26 Nov 2026"
+    }
+   ],
+   "source": "CZQX 1127/26",
+   "verified": true
+  },
+  {
+   "date": "2026-11-27",
+   "system": "NAT-OTS",
+   "direction": "Eastbound",
+   "track": "V",
+   "valid_from_utc": "2026-11-27T01:00Z",
+   "valid_to_utc": "2026-11-27T08:00Z",
+   "flight_levels": [
+    340,
+    350,
+    360,
+    370,
+    380,
+    390,
+    400
+   ],
+   "route": "ELSIR 50/50 51/40 52/30 53/20 MALOT GISTI",
+   "waypoints": [
+    {
+     "name": "ELSIR",
+     "lat": 49.5,
+     "lon": -52.0,
+     "coordinate_source": "FAA CIFP cycle 2612"
+    },
+    {
+     "name": "50/50",
+     "lat": 50.0,
+     "lon": -50.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "51/40",
+     "lat": 51.0,
+     "lon": -40.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "52/30",
+     "lat": 52.0,
+     "lon": -30.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "53/20",
+     "lat": 53.0,
+     "lon": -20.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "MALOT",
+     "lat": 53.0,
+     "lon": -15.0,
+     "coordinate_source": "Ireland AIP ENR 4.4, AIRAC 26 Nov 2026"
+    },
+    {
+     "name": "GISTI",
+     "lat": 53.0,
+     "lon": -14.0,
+     "coordinate_source": "Ireland AIP ENR 4.4, AIRAC 26 Nov 2026"
+    }
+   ],
+   "source": "CZQX 1127/26",
+   "verified": true
+  },
+  {
+   "date": "2026-11-27",
+   "system": "NAT-OTS",
+   "direction": "Eastbound",
+   "track": "W",
+   "valid_from_utc": "2026-11-27T01:00Z",
+   "valid_to_utc": "2026-11-27T08:00Z",
+   "flight_levels": [
+    340,
+    350,
+    360,
+    370,
+    380,
+    390,
+    400
+   ],
+   "route": "JOOPY 49/50 50/40 51/30 52/20 LIMRI XETBO",
    "waypoints": [
     {
      "name": "JOOPY",
@@ -340,34 +532,34 @@
      "coordinate_source": "track message"
     },
     {
-     "name": "53/20",
-     "lat": 53.0,
+     "name": "52/20",
+     "lat": 52.0,
      "lon": -20.0,
      "coordinate_source": "track message"
     },
     {
-     "name": "MALOT",
-     "lat": 53.0,
+     "name": "LIMRI",
+     "lat": 52.0,
      "lon": -15.0,
      "coordinate_source": "Ireland AIP ENR 4.4, AIRAC 26 Nov 2026"
     },
     {
-     "name": "GISTI",
-     "lat": 53.0,
+     "name": "XETBO",
+     "lat": 52.0,
      "lon": -14.0,
      "coordinate_source": "Ireland AIP ENR 4.4, AIRAC 26 Nov 2026"
     }
    ],
-   "source": "CZQX 1128/26",
+   "source": "CZQX 1127/26",
    "verified": true
   },
   {
-   "traffic_day": "2026-11-27",
+   "date": "2026-11-27",
    "system": "NAT-OTS",
    "direction": "Eastbound",
-   "track": "T",
-   "valid_from_utc": "2026-11-28T01:00Z",
-   "valid_to_utc": "2026-11-28T08:00Z",
+   "track": "X",
+   "valid_from_utc": "2026-11-27T01:00Z",
+   "valid_to_utc": "2026-11-27T08:00Z",
    "flight_levels": [
     340,
     350,
@@ -377,71 +569,7 @@
     390,
     400
    ],
-   "route": "MUSAK 4830/50 4930/40 5030/30 5230/20 TOBOR RILED",
-   "waypoints": [
-    {
-     "name": "MUSAK",
-     "lat": 48.0,
-     "lon": -52.0,
-     "coordinate_source": "FAA CIFP cycle 2612"
-    },
-    {
-     "name": "4830/50",
-     "lat": 48.5,
-     "lon": -50.0,
-     "coordinate_source": "track message"
-    },
-    {
-     "name": "4930/40",
-     "lat": 49.5,
-     "lon": -40.0,
-     "coordinate_source": "track message"
-    },
-    {
-     "name": "5030/30",
-     "lat": 50.5,
-     "lon": -30.0,
-     "coordinate_source": "track message"
-    },
-    {
-     "name": "5230/20",
-     "lat": 52.5,
-     "lon": -20.0,
-     "coordinate_source": "track message"
-    },
-    {
-     "name": "TOBOR",
-     "lat": 52.5,
-     "lon": -15.0,
-     "coordinate_source": "Ireland AIP ENR 4.4, AIRAC 26 Nov 2026"
-    },
-    {
-     "name": "RILED",
-     "lat": 52.5,
-     "lon": -14.0,
-     "coordinate_source": "Ireland AIP ENR 4.4, AIRAC 26 Nov 2026"
-    }
-   ],
-   "source": "CZQX 1128/26",
-   "verified": true
-  },
-  {
-   "traffic_day": "2026-11-27",
-   "system": "NAT-OTS",
-   "direction": "Eastbound",
-   "track": "U",
-   "valid_from_utc": "2026-11-28T01:00Z",
-   "valid_to_utc": "2026-11-28T08:00Z",
-   "flight_levels": [
-    340,
-    350,
-    360,
-    370,
-    380,
-    390,
-    400
-   ],
-   "route": "NICSO 48/50 49/40 50/30 52/20 LIMRI XETBO",
+   "route": "NICSO 48/50 49/40 50/30 51/20 DINIM ELSOX",
    "waypoints": [
     {
      "name": "NICSO",
@@ -468,34 +596,34 @@
      "coordinate_source": "track message"
     },
     {
-     "name": "52/20",
-     "lat": 52.0,
+     "name": "51/20",
+     "lat": 51.0,
      "lon": -20.0,
      "coordinate_source": "track message"
     },
     {
-     "name": "LIMRI",
-     "lat": 52.0,
+     "name": "DINIM",
+     "lat": 51.0,
      "lon": -15.0,
-     "coordinate_source": "Ireland AIP ENR 4.4, AIRAC 26 Nov 2026"
+     "coordinate_source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
     },
     {
-     "name": "XETBO",
-     "lat": 52.0,
+     "name": "ELSOX",
+     "lat": 51.0,
      "lon": -14.0,
-     "coordinate_source": "Ireland AIP ENR 4.4, AIRAC 26 Nov 2026"
+     "coordinate_source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
     }
    ],
-   "source": "CZQX 1128/26",
+   "source": "CZQX 1127/26",
    "verified": true
   },
   {
-   "traffic_day": "2026-11-27",
+   "date": "2026-11-27",
    "system": "NAT-OTS",
    "direction": "Eastbound",
-   "track": "V",
-   "valid_from_utc": "2026-11-28T01:00Z",
-   "valid_to_utc": "2026-11-28T08:00Z",
+   "track": "Y",
+   "valid_from_utc": "2026-11-27T01:00Z",
+   "valid_to_utc": "2026-11-27T08:00Z",
    "flight_levels": [
     340,
     350,
@@ -505,71 +633,7 @@
     390,
     400
    ],
-   "route": "OMSAT 4730/50 4830/40 4930/30 5130/20 ADARA LEKVA",
-   "waypoints": [
-    {
-     "name": "OMSAT",
-     "lat": 47.0,
-     "lon": -52.0,
-     "coordinate_source": "FAA CIFP cycle 2612"
-    },
-    {
-     "name": "4730/50",
-     "lat": 47.5,
-     "lon": -50.0,
-     "coordinate_source": "track message"
-    },
-    {
-     "name": "4830/40",
-     "lat": 48.5,
-     "lon": -40.0,
-     "coordinate_source": "track message"
-    },
-    {
-     "name": "4930/30",
-     "lat": 49.5,
-     "lon": -30.0,
-     "coordinate_source": "track message"
-    },
-    {
-     "name": "5130/20",
-     "lat": 51.5,
-     "lon": -20.0,
-     "coordinate_source": "track message"
-    },
-    {
-     "name": "ADARA",
-     "lat": 51.5,
-     "lon": -15.0,
-     "coordinate_source": "Ireland AIP ENR 4.4, AIRAC 26 Nov 2026"
-    },
-    {
-     "name": "LEKVA",
-     "lat": 51.5,
-     "lon": -14.0,
-     "coordinate_source": "Ireland AIP ENR 4.4, AIRAC 26 Nov 2026"
-    }
-   ],
-   "source": "CZQX 1128/26",
-   "verified": true
-  },
-  {
-   "traffic_day": "2026-11-27",
-   "system": "NAT-OTS",
-   "direction": "Eastbound",
-   "track": "W",
-   "valid_from_utc": "2026-11-28T01:00Z",
-   "valid_to_utc": "2026-11-28T08:00Z",
-   "flight_levels": [
-    340,
-    350,
-    360,
-    370,
-    380,
-    390,
-    400
-   ],
-   "route": "PORTI 47/50 48/40 49/30 51/20 DINIM ELSOX",
+   "route": "PORTI 47/50 48/40 49/30 50/20 SOMAX ATSUR",
    "waypoints": [
     {
      "name": "PORTI",
@@ -596,134 +660,6 @@
      "coordinate_source": "track message"
     },
     {
-     "name": "51/20",
-     "lat": 51.0,
-     "lon": -20.0,
-     "coordinate_source": "track message"
-    },
-    {
-     "name": "DINIM",
-     "lat": 51.0,
-     "lon": -15.0,
-     "coordinate_source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
-    },
-    {
-     "name": "ELSOX",
-     "lat": 51.0,
-     "lon": -14.0,
-     "coordinate_source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
-    }
-   ],
-   "source": "CZQX 1128/26",
-   "verified": true
-  },
-  {
-   "traffic_day": "2026-11-27",
-   "system": "NAT-OTS",
-   "direction": "Eastbound",
-   "track": "X",
-   "valid_from_utc": "2026-11-28T01:00Z",
-   "valid_to_utc": "2026-11-28T08:00Z",
-   "flight_levels": [
-    340,
-    350,
-    360,
-    370,
-    380,
-    390,
-    400
-   ],
-   "route": "RELIC 4630/50 4730/40 4830/30 5030/20 RODEL EPUNA",
-   "waypoints": [
-    {
-     "name": "RELIC",
-     "lat": 46.0,
-     "lon": -52.0,
-     "coordinate_source": "FAA CIFP cycle 2612"
-    },
-    {
-     "name": "4630/50",
-     "lat": 46.5,
-     "lon": -50.0,
-     "coordinate_source": "track message"
-    },
-    {
-     "name": "4730/40",
-     "lat": 47.5,
-     "lon": -40.0,
-     "coordinate_source": "track message"
-    },
-    {
-     "name": "4830/30",
-     "lat": 48.5,
-     "lon": -30.0,
-     "coordinate_source": "track message"
-    },
-    {
-     "name": "5030/20",
-     "lat": 50.5,
-     "lon": -20.0,
-     "coordinate_source": "track message"
-    },
-    {
-     "name": "RODEL",
-     "lat": 50.5,
-     "lon": -15.0,
-     "coordinate_source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
-    },
-    {
-     "name": "EPUNA",
-     "lat": 50.5,
-     "lon": -14.0,
-     "coordinate_source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
-    }
-   ],
-   "source": "CZQX 1128/26",
-   "verified": true
-  },
-  {
-   "traffic_day": "2026-11-27",
-   "system": "NAT-OTS",
-   "direction": "Eastbound",
-   "track": "Y",
-   "valid_from_utc": "2026-11-28T01:00Z",
-   "valid_to_utc": "2026-11-28T08:00Z",
-   "flight_levels": [
-    340,
-    350,
-    360,
-    370,
-    380,
-    390,
-    400
-   ],
-   "route": "SUPRY 46/50 47/40 48/30 50/20 SOMAX ATSUR",
-   "waypoints": [
-    {
-     "name": "SUPRY",
-     "lat": 45.5,
-     "lon": -52.0,
-     "coordinate_source": "FAA CIFP cycle 2612"
-    },
-    {
-     "name": "46/50",
-     "lat": 46.0,
-     "lon": -50.0,
-     "coordinate_source": "track message"
-    },
-    {
-     "name": "47/40",
-     "lat": 47.0,
-     "lon": -40.0,
-     "coordinate_source": "track message"
-    },
-    {
-     "name": "48/30",
-     "lat": 48.0,
-     "lon": -30.0,
-     "coordinate_source": "track message"
-    },
-    {
      "name": "50/20",
      "lat": 50.0,
      "lon": -20.0,
@@ -742,24 +678,22 @@
      "coordinate_source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
     }
    ],
-   "source": "CZQX 1128/26",
+   "source": "CZQX 1127/26",
    "verified": true
   },
   {
-   "traffic_day": "2026-11-27",
+   "date": "2026-11-27",
    "system": "NAT-OTS",
    "direction": "Eastbound",
    "track": "Z",
-   "valid_from_utc": "2026-11-28T01:00Z",
-   "valid_to_utc": "2026-11-28T08:00Z",
+   "valid_from_utc": "2026-11-27T01:00Z",
+   "valid_to_utc": "2026-11-27T08:00Z",
    "flight_levels": [
-    340,
     360,
     380,
-    390,
     400
    ],
-   "route": "SOORY 43/50 46/40 47/30 49/20 BEDRA NASBA",
+   "route": "SOORY 43/50 46/40 48/30 49/20 BEDRA NASBA",
    "waypoints": [
     {
      "name": "SOORY",
@@ -780,8 +714,8 @@
      "coordinate_source": "track message"
     },
     {
-     "name": "47/30",
-     "lat": 47.0,
+     "name": "48/30",
+     "lat": 48.0,
      "lon": -30.0,
      "coordinate_source": "track message"
     },
@@ -804,11 +738,11 @@
      "coordinate_source": "Ireland AIP ENR 4.4, AIRAC 26 Nov 2026"
     }
    ],
-   "source": "CZQX 1128/26",
+   "source": "CZQX 1127/26",
    "verified": true
   },
   {
-   "traffic_day": "2026-11-29",
+   "date": "2026-11-29",
    "system": "PACOTS",
    "direction": "Eastbound",
    "track": "1",
@@ -819,15 +753,15 @@
    "waypoints": [
     {
      "name": "KALNA",
-     "lat": null,
-     "lon": null,
-     "coordinate_source": "no public coordinates"
+     "lat": 39.15384,
+     "lon": 149.8255,
+     "coordinate_source": "OpenNav (unofficial), opennav.com/waypoint/JP/KALNA"
     },
     {
      "name": "KALIG",
-     "lat": null,
-     "lon": null,
-     "coordinate_source": "no public coordinates"
+     "lat": 42.98164,
+     "lon": 155.669,
+     "coordinate_source": "OpenNav (unofficial), opennav.com/waypoint/JP/KALIG"
     },
     {
      "name": "CUTEE",
@@ -888,7 +822,7 @@
    "verified": false
   },
   {
-   "traffic_day": "2026-11-29",
+   "date": "2026-11-29",
    "system": "PACOTS",
    "direction": "Eastbound",
    "track": "2",
@@ -899,9 +833,9 @@
    "waypoints": [
     {
      "name": "EMRON",
-     "lat": null,
-     "lon": null,
-     "coordinate_source": "no public coordinates"
+     "lat": 38.10601,
+     "lon": 150.0,
+     "coordinate_source": "OpenNav (unofficial), opennav.com/waypoint/JP/EMRON"
     },
     {
      "name": "42N160E",
@@ -962,7 +896,7 @@
    "verified": false
   },
   {
-   "traffic_day": "2026-11-29",
+   "date": "2026-11-29",
    "system": "PACOTS",
    "direction": "Eastbound",
    "track": "3",
@@ -973,9 +907,9 @@
    "waypoints": [
     {
      "name": "LEPKI",
-     "lat": null,
-     "lon": null,
-     "coordinate_source": "no public coordinates"
+     "lat": 37.0,
+     "lon": 150.0,
+     "coordinate_source": "OpenNav (unofficial), opennav.com/waypoint/JP/LEPKI"
     },
     {
      "name": "41N160E",
@@ -1036,7 +970,7 @@
    "verified": false
   },
   {
-   "traffic_day": "2026-11-29",
+   "date": "2026-11-29",
    "system": "PACOTS",
    "direction": "Eastbound",
    "track": "11",
@@ -1047,9 +981,9 @@
    "waypoints": [
     {
      "name": "SEALS",
-     "lat": null,
-     "lon": null,
-     "coordinate_source": "no public coordinates"
+     "lat": 35.32179,
+     "lon": 145.99627,
+     "coordinate_source": "OpenNav (unofficial), opennav.com/waypoint/JP/SEALS"
     },
     {
      "name": "36N150E",
@@ -1092,7 +1026,7 @@
    "verified": false
   },
   {
-   "traffic_day": "2026-11-29",
+   "date": "2026-11-29",
    "system": "PACOTS",
    "direction": "Eastbound",
    "track": "14",
@@ -1103,9 +1037,9 @@
    "waypoints": [
     {
      "name": "LEPKI",
-     "lat": null,
-     "lon": null,
-     "coordinate_source": "no public coordinates"
+     "lat": 37.0,
+     "lon": 150.0,
+     "coordinate_source": "OpenNav (unofficial), opennav.com/waypoint/JP/LEPKI"
     },
     {
      "name": "40N160E",
@@ -1166,7 +1100,7 @@
    "verified": false
   },
   {
-   "traffic_day": "2026-11-29",
+   "date": "2026-11-29",
    "system": "PACOTS",
    "direction": "Eastbound",
    "track": "15",
@@ -1177,9 +1111,9 @@
    "waypoints": [
     {
      "name": "LEPKI",
-     "lat": null,
-     "lon": null,
-     "coordinate_source": "no public coordinates"
+     "lat": 37.0,
+     "lon": 150.0,
+     "coordinate_source": "OpenNav (unofficial), opennav.com/waypoint/JP/LEPKI"
     },
     {
      "name": "40N160E",
@@ -1240,7 +1174,7 @@
    "verified": false
   },
   {
-   "traffic_day": "2026-11-29",
+   "date": "2026-11-29",
    "system": "PACOTS",
    "direction": "Westbound",
    "track": "A",
@@ -1293,16 +1227,16 @@
     },
     {
      "name": "TONIK",
-     "lat": null,
-     "lon": null,
-     "coordinate_source": "no public coordinates"
+     "lat": 32.00381,
+     "lon": 145.99641,
+     "coordinate_source": "OpenNav (unofficial), opennav.com/waypoint/JP/TONIK"
     }
    ],
    "source": "KZAK A5696/26",
    "verified": true
   },
   {
-   "traffic_day": "2026-11-29",
+   "date": "2026-11-29",
    "system": "PACOTS",
    "direction": "Westbound",
    "track": "C",
@@ -1400,7 +1334,7 @@
    "verified": true
   },
   {
-   "traffic_day": "2026-11-29",
+   "date": "2026-11-29",
    "system": "PACOTS",
    "direction": "Westbound",
    "track": "E",
@@ -1489,22 +1423,22 @@
     },
     {
      "name": "AGEDI",
-     "lat": null,
-     "lon": null,
-     "coordinate_source": "no public coordinates"
+     "lat": 44.16667,
+     "lon": 155.09668,
+     "coordinate_source": "OpenNav (unofficial), opennav.com/waypoint/JP/AGEDI"
     },
     {
      "name": "ADGOR",
-     "lat": null,
-     "lon": null,
-     "coordinate_source": "no public coordinates"
+     "lat": 40.42469,
+     "lon": 149.65071,
+     "coordinate_source": "OpenNav (unofficial), opennav.com/waypoint/JP/ADGOR"
     }
    ],
    "source": "KZAK A5698/26",
    "verified": true
   },
   {
-   "traffic_day": "2026-11-29",
+   "date": "2026-11-29",
    "system": "PACOTS",
    "direction": "Westbound",
    "track": "F",
@@ -1575,16 +1509,16 @@
     },
     {
      "name": "EMRON",
-     "lat": null,
-     "lon": null,
-     "coordinate_source": "no public coordinates"
+     "lat": 38.10601,
+     "lon": 150.0,
+     "coordinate_source": "OpenNav (unofficial), opennav.com/waypoint/JP/EMRON"
     }
    ],
    "source": "KZAK A5700/26",
    "verified": true
   },
   {
-   "traffic_day": "2026-11-29",
+   "date": "2026-11-29",
    "system": "PACOTS",
    "direction": "Westbound",
    "track": "H",
@@ -1667,16 +1601,16 @@
     },
     {
      "name": "TUNTO",
-     "lat": null,
-     "lon": null,
-     "coordinate_source": "no public coordinates"
+     "lat": 23.00437,
+     "lon": 129.08132,
+     "coordinate_source": "OpenNav (unofficial), opennav.com/waypoint/JP/TUNTO"
     }
    ],
    "source": "KZAK A5697/26",
    "verified": true
   },
   {
-   "traffic_day": "2026-11-29",
+   "date": "2026-11-29",
    "system": "PACOTS",
    "direction": "Westbound",
    "track": "J",
@@ -1759,9 +1693,9 @@
     },
     {
      "name": "TUNTO",
-     "lat": null,
-     "lon": null,
-     "coordinate_source": "no public coordinates"
+     "lat": 23.00437,
+     "lon": 129.08132,
+     "coordinate_source": "OpenNav (unofficial), opennav.com/waypoint/JP/TUNTO"
     }
    ],
    "source": "KZAK A5695/26",

@@ -9,6 +9,11 @@
   "lat": 51.5,
   "source": "Ireland AIP ENR 4.4, AIRAC 26 Nov 2026"
  },
+ "ADGOR": {
+  "lon": 149.65071,
+  "lat": 40.42469,
+  "source": "OpenNav (unofficial), opennav.com/waypoint/JP/ADGOR"
+ },
  "ADK": {
   "lon": -176.67599,
   "lat": 51.87188,
@@ -18,6 +23,11 @@
   "lon": -134.70389,
   "lat": 34.97833,
   "source": "FAA CIFP cycle 2612"
+ },
+ "AGEDI": {
+  "lon": 155.09668,
+  "lat": 44.16667,
+  "source": "OpenNav (unofficial), opennav.com/waypoint/JP/AGEDI"
  },
  "AGORI": {
   "lon": -13.0,
@@ -134,6 +144,11 @@
   "lat": 56.5,
   "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
  },
+ "BIXAK": {
+  "lon": 133.13756,
+  "lat": 27.88061,
+  "source": "OpenNav (unofficial), opennav.com/waypoint/JP/BIXAK"
+ },
  "BOBTU": {
   "lon": -52.82222,
   "lat": 44.11722,
@@ -168,6 +183,11 @@
   "lon": -127.0,
   "lat": 37.84861,
   "source": "FAA CIFP cycle 2612"
+ },
+ "CANAI": {
+  "lon": 134.04092,
+  "lat": 26.73367,
+  "source": "OpenNav (unofficial), opennav.com/waypoint/JP/CANAI"
  },
  "CARAC": {
   "lon": -60.0,
@@ -304,6 +324,11 @@
   "lat": 51.0,
   "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
  },
+ "EMRON": {
+  "lon": 150.0,
+  "lat": 38.10601,
+  "source": "OpenNav (unofficial), opennav.com/waypoint/JP/EMRON"
+ },
  "ENDAW": {
   "lon": -126.71722,
   "lat": 42.92083,
@@ -439,6 +464,21 @@
   "lat": 48.5,
   "source": "FAA CIFP cycle 2612"
  },
+ "JOWEN": {
+  "lon": -134.5,
+  "lat": 54.08333,
+  "source": "OpenNav (unofficial), opennav.com/waypoint/CA/JOWEN"
+ },
+ "KALIG": {
+  "lon": 155.669,
+  "lat": 42.98164,
+  "source": "OpenNav (unofficial), opennav.com/waypoint/JP/KALIG"
+ },
+ "KALNA": {
+  "lon": 149.8255,
+  "lat": 39.15384,
+  "source": "OpenNav (unofficial), opennav.com/waypoint/JP/KALNA"
+ },
  "KANUA": {
   "lon": -129.76833,
   "lat": 47.69167,
@@ -489,6 +529,11 @@
   "lat": 51.5,
   "source": "Ireland AIP ENR 4.4, AIRAC 26 Nov 2026"
  },
+ "LEPKI": {
+  "lon": 150.0,
+  "lat": 37.0,
+  "source": "OpenNav (unofficial), opennav.com/waypoint/JP/LEPKI"
+ },
  "LILIA": {
   "lon": -161.58318,
   "lat": 22.5077,
@@ -538,6 +583,11 @@
   "lon": -14.0,
   "lat": 55.5,
   "source": "UK AIP ENR 4.4, AIRAC 26 Nov 2026"
+ },
+ "MORAY": {
+  "lon": 145.99632,
+  "lat": 34.2969,
+  "source": "OpenNav (unofficial), opennav.com/waypoint/JP/MORAY"
  },
  "MUSAK": {
   "lon": -52.0,
@@ -784,6 +834,11 @@
   "lat": 51.48333,
   "source": "FAA CIFP cycle 2612"
  },
+ "SEALS": {
+  "lon": 145.99627,
+  "lat": 35.32179,
+  "source": "OpenNav (unofficial), opennav.com/waypoint/JP/SEALS"
+ },
  "SELDM": {
   "lon": -165.94889,
   "lat": 58.88771,
@@ -844,6 +899,11 @@
   "lat": 52.5,
   "source": "Ireland AIP ENR 4.4, AIRAC 26 Nov 2026"
  },
+ "TONIK": {
+  "lon": 145.99641,
+  "lat": 32.00381,
+  "source": "OpenNav (unofficial), opennav.com/waypoint/JP/TONIK"
+ },
  "TOXIT": {
   "lon": -58.0,
   "lat": 58.96667,
@@ -858,6 +918,16 @@
   "lon": -53.23333,
   "lat": 51.16667,
   "source": "FAA CIFP cycle 2612"
+ },
+ "TUNTO": {
+  "lon": 129.08132,
+  "lat": 23.00437,
+  "source": "OpenNav (unofficial), opennav.com/waypoint/JP/TUNTO"
+ },
+ "UKATA": {
+  "lon": 140.95354,
+  "lat": 30.00388,
+  "source": "OpenNav (unofficial), opennav.com/waypoint/JP/UKATA"
  },
  "UMESI": {
   "lon": -52.6,

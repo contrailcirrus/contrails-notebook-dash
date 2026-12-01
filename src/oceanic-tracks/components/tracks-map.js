@@ -25,12 +25,12 @@ const VIEWS = {
   globe: {
     both: {longitude: -100, latitude: 52, zoom: 1.5},
     atlantic: {longitude: -36, latitude: 52, zoom: 2.3},
-    pacific: {longitude: -175, latitude: 45, zoom: 2.0},
+    pacific: {longitude: -178, latitude: 42, zoom: 1.8},
   },
   flat: {
-    both: {longitude: -113, latitude: 52, zoom: 0.7},
+    both: {longitude: -120, latitude: 50, zoom: 0.62},
     atlantic: {longitude: -36, latitude: 52, zoom: 2.2},
-    pacific: {longitude: -175, latitude: 45, zoom: 1.9},
+    pacific: {longitude: -180, latitude: 40, zoom: 1.6},
   },
 };
 
@@ -295,6 +295,7 @@ function tooltip({object, layer}) {
     `<span style="font-family: monospace; font-size: 11px; word-break: break-word;">${escape(t.route)}</span>`,
   ];
   if (t.unresolved_fixes.length) lines.push(`<em>Not drawn (no public coordinates): ${escape(t.unresolved_fixes.join(", "))}</em>`);
+  if (t.unofficial_fixes?.length) lines.push(`<em>Unofficial positions (OpenNav): ${escape(t.unofficial_fixes.join(", "))}</em>`);
   if (!t.verified) lines.push(`<em>Not checked against an official track message</em>`);
   return {html: lines.join("<br/>"), style: TOOLTIP_STYLE};
 }

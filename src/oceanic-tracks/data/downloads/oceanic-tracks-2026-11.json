@@ -1,5 +1,5 @@
 {
- "description": "Organized oceanic tracks for November 2026: NAT-OTS (both directions) and PACOTS westbound, from official track messages.",
+ "description": "Organized oceanic tracks for November 2026: NAT-OTS (both directions) and PACOTS westbound from official track messages, plus PACOTS eastbound for 29 November from an unofficial relay.",
  "notes": [
   "One record per track. traffic_day groups tracks as on the map: NAT westbound tracks valid from that day's 1130Z, NAT eastbound tracks for the following night (valid from 0100Z the next day), and PACOTS tracks starting that day.",
   "route is the route as written in the track message. Waypoints are its tokens in order: named fixes (e.g. BALIX) or coordinates (NAT '60/20' = 60N 20W, '6030/40' = 60.5N 40W; PACOTS '42N160E').",
@@ -39117,6 +39117,438 @@
    ],
    "source": "KZAK A5695/26",
    "verified": true
+  },
+  {
+   "traffic_day": "2026-11-29",
+   "system": "PACOTS",
+   "direction": "Eastbound",
+   "track": "1",
+   "valid_from_utc": "2026-11-29T07:00Z",
+   "valid_to_utc": "2026-11-29T21:00Z",
+   "flight_levels": null,
+   "route": "KALNA KALIG CUTEE CARTO CHIPT CHIKI RIZON 53N160W 53N150W 52N140W NUDGE",
+   "waypoints": [
+    {
+     "name": "KALNA",
+     "lat": null,
+     "lon": null,
+     "coordinate_source": "no public coordinates"
+    },
+    {
+     "name": "KALIG",
+     "lat": null,
+     "lon": null,
+     "coordinate_source": "no public coordinates"
+    },
+    {
+     "name": "CUTEE",
+     "lat": 46.415,
+     "lon": 162.31,
+     "coordinate_source": "FAA CIFP cycle 2612"
+    },
+    {
+     "name": "CARTO",
+     "lat": 48.67567,
+     "lon": 168.78311,
+     "coordinate_source": "FAA CIFP cycle 2612"
+    },
+    {
+     "name": "CHIPT",
+     "lat": 51.255,
+     "lon": 175.34,
+     "coordinate_source": "FAA CIFP cycle 2612"
+    },
+    {
+     "name": "CHIKI",
+     "lat": 51.88828,
+     "lon": 177.10253,
+     "coordinate_source": "FAA CIFP cycle 2612"
+    },
+    {
+     "name": "RIZON",
+     "lat": 53.0,
+     "lon": -170.0,
+     "coordinate_source": "FAA CIFP cycle 2612"
+    },
+    {
+     "name": "53N160W",
+     "lat": 53.0,
+     "lon": -160.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "53N150W",
+     "lat": 53.0,
+     "lon": -150.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "52N140W",
+     "lat": 52.0,
+     "lon": -140.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "NUDGE",
+     "lat": 51.0,
+     "lon": -134.40056,
+     "coordinate_source": "FAA CIFP cycle 2612"
+    }
+   ],
+   "source": "flycharts.app relay (unofficial)",
+   "verified": false
+  },
+  {
+   "traffic_day": "2026-11-29",
+   "system": "PACOTS",
+   "direction": "Eastbound",
+   "track": "11",
+   "valid_from_utc": "2026-11-29T10:00Z",
+   "valid_to_utc": "2026-11-29T21:00Z",
+   "flight_levels": null,
+   "route": "SEALS 36N150E 37N160E 36N170E 33N180E 29N170W DANNO",
+   "waypoints": [
+    {
+     "name": "SEALS",
+     "lat": null,
+     "lon": null,
+     "coordinate_source": "no public coordinates"
+    },
+    {
+     "name": "36N150E",
+     "lat": 36.0,
+     "lon": 150.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "37N160E",
+     "lat": 37.0,
+     "lon": 160.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "36N170E",
+     "lat": 36.0,
+     "lon": 170.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "33N180E",
+     "lat": 33.0,
+     "lon": -180.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "29N170W",
+     "lat": 29.0,
+     "lon": -170.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "DANNO",
+     "lat": 23.53323,
+     "lon": -161.58177,
+     "coordinate_source": "FAA CIFP cycle 2612"
+    }
+   ],
+   "source": "flycharts.app relay (unofficial)",
+   "verified": false
+  },
+  {
+   "traffic_day": "2026-11-29",
+   "system": "PACOTS",
+   "direction": "Eastbound",
+   "track": "14",
+   "valid_from_utc": "2026-11-29T07:00Z",
+   "valid_to_utc": "2026-11-29T21:00Z",
+   "flight_levels": null,
+   "route": "LEPKI 40N160E 43N170E 45N180E 45N170W 43N160W 40N150W 39N140W 38N130W ALLBE",
+   "waypoints": [
+    {
+     "name": "LEPKI",
+     "lat": null,
+     "lon": null,
+     "coordinate_source": "no public coordinates"
+    },
+    {
+     "name": "40N160E",
+     "lat": 40.0,
+     "lon": 160.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "43N170E",
+     "lat": 43.0,
+     "lon": 170.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "45N180E",
+     "lat": 45.0,
+     "lon": -180.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "45N170W",
+     "lat": 45.0,
+     "lon": -170.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "43N160W",
+     "lat": 43.0,
+     "lon": -160.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "40N150W",
+     "lat": 40.0,
+     "lon": -150.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "39N140W",
+     "lat": 39.0,
+     "lon": -140.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "38N130W",
+     "lat": 38.0,
+     "lon": -130.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "ALLBE",
+     "lat": 37.50639,
+     "lon": -127.0,
+     "coordinate_source": "FAA CIFP cycle 2612"
+    }
+   ],
+   "source": "flycharts.app relay (unofficial)",
+   "verified": false
+  },
+  {
+   "traffic_day": "2026-11-29",
+   "system": "PACOTS",
+   "direction": "Eastbound",
+   "track": "15",
+   "valid_from_utc": "2026-11-29T07:00Z",
+   "valid_to_utc": "2026-11-29T21:00Z",
+   "flight_levels": null,
+   "route": "LEPKI 40N160E 43N170E 45N180E 45N170W 43N160W 39N150W 38N140W 35N130W GALIP",
+   "waypoints": [
+    {
+     "name": "LEPKI",
+     "lat": null,
+     "lon": null,
+     "coordinate_source": "no public coordinates"
+    },
+    {
+     "name": "40N160E",
+     "lat": 40.0,
+     "lon": 160.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "43N170E",
+     "lat": 43.0,
+     "lon": 170.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "45N180E",
+     "lat": 45.0,
+     "lon": -180.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "45N170W",
+     "lat": 45.0,
+     "lon": -170.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "43N160W",
+     "lat": 43.0,
+     "lon": -160.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "39N150W",
+     "lat": 39.0,
+     "lon": -150.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "38N140W",
+     "lat": 38.0,
+     "lon": -140.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "35N130W",
+     "lat": 35.0,
+     "lon": -130.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "GALIP",
+     "lat": 33.91667,
+     "lon": -124.91778,
+     "coordinate_source": "FAA CIFP cycle 2612"
+    }
+   ],
+   "source": "flycharts.app relay (unofficial)",
+   "verified": false
+  },
+  {
+   "traffic_day": "2026-11-29",
+   "system": "PACOTS",
+   "direction": "Eastbound",
+   "track": "2",
+   "valid_from_utc": "2026-11-29T07:00Z",
+   "valid_to_utc": "2026-11-29T21:00Z",
+   "flight_levels": null,
+   "route": "EMRON 42N160E 46N170E 48N180E 48N170W 46N160W 44N150W 42N140W 40N130W SHENU",
+   "waypoints": [
+    {
+     "name": "EMRON",
+     "lat": null,
+     "lon": null,
+     "coordinate_source": "no public coordinates"
+    },
+    {
+     "name": "42N160E",
+     "lat": 42.0,
+     "lon": 160.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "46N170E",
+     "lat": 46.0,
+     "lon": 170.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "48N180E",
+     "lat": 48.0,
+     "lon": -180.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "48N170W",
+     "lat": 48.0,
+     "lon": -170.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "46N160W",
+     "lat": 46.0,
+     "lon": -160.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "44N150W",
+     "lat": 44.0,
+     "lon": -150.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "42N140W",
+     "lat": 42.0,
+     "lon": -140.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "40N130W",
+     "lat": 40.0,
+     "lon": -130.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "SHENU",
+     "lat": 40.00639,
+     "lon": -127.0,
+     "coordinate_source": "FAA CIFP cycle 2612"
+    }
+   ],
+   "source": "flycharts.app relay (unofficial)",
+   "verified": false
+  },
+  {
+   "traffic_day": "2026-11-29",
+   "system": "PACOTS",
+   "direction": "Eastbound",
+   "track": "3",
+   "valid_from_utc": "2026-11-29T07:00Z",
+   "valid_to_utc": "2026-11-29T21:00Z",
+   "flight_levels": null,
+   "route": "LEPKI 41N160E 44N170E 46N180E 46N170W 44N160W 42N150W 40N140W 39N130W DACEM",
+   "waypoints": [
+    {
+     "name": "LEPKI",
+     "lat": null,
+     "lon": null,
+     "coordinate_source": "no public coordinates"
+    },
+    {
+     "name": "41N160E",
+     "lat": 41.0,
+     "lon": 160.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "44N170E",
+     "lat": 44.0,
+     "lon": 170.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "46N180E",
+     "lat": 46.0,
+     "lon": -180.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "46N170W",
+     "lat": 46.0,
+     "lon": -170.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "44N160W",
+     "lat": 44.0,
+     "lon": -160.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "42N150W",
+     "lat": 42.0,
+     "lon": -150.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "40N140W",
+     "lat": 40.0,
+     "lon": -140.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "39N130W",
+     "lat": 39.0,
+     "lon": -130.0,
+     "coordinate_source": "track message"
+    },
+    {
+     "name": "DACEM",
+     "lat": 38.46639,
+     "lon": -127.0,
+     "coordinate_source": "FAA CIFP cycle 2612"
+    }
+   ],
+   "source": "flycharts.app relay (unofficial)",
+   "verified": false
   },
   {
    "traffic_day": "2026-11-30",

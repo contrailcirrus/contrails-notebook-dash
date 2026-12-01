@@ -41,10 +41,15 @@ const firs = {...allFirs, features: allFirs.features.filter((f) => f.properties.
 <!-- Inputs -->
 
 ```js
-const mapTypeInput = Inputs.radio(["globe", "flat"], {value: "globe", label: "Map type"});
+const mapTypeInput = Inputs.radio(["globe", "flat"], {value: "flat", label: "Map type"});
 const mapType = Generators.input(mapTypeInput);
 
-const dayInput = Inputs.range([1, days.length], {step: 1, value: days.length, label: "November"});
+// Open on the latest day that has every track system (Pacific eastbound is
+// only available for some days); otherwise on the last day of the month.
+const hasPacificEastbound = (d) => d.tracks.some((t) => t.system === "PACOTS" && t.direction === "Eastbound");
+const defaultDay = days.findLastIndex(hasPacificEastbound) + 1 || days.length;
+
+const dayInput = Inputs.range([1, days.length], {step: 1, value: defaultDay, label: "November"});
 const dayNumber = Generators.input(dayInput);
 
 const showMonthInput = Inputs.toggle({label: "Show the whole month faintly", value: false});
@@ -109,7 +114,7 @@ ${legend(day.tracks)}
 <div id="container"></div>
 
 <figcaption>
-  Each day shows that day's North Atlantic westbound tracks, the eastbound tracks for the night that follows, and Pacific westbound tracks. Pacific eastbound tracks are not shown (see below). Westbound tracks are solid and eastbound tracks are dashed.<br/>
+  Each day shows that day's North Atlantic westbound tracks, the eastbound tracks for the night that follows, and the Pacific tracks that start that day. Pacific eastbound tracks are only available for 29 November (see below). Westbound tracks are solid and eastbound tracks are dashed.<br/>
   (Map: <a href="https://contrails.org">Contrails.org</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; track data: FAA track messages; basemap: <a href="https://www.naturalearthdata.com/">Natural Earth</a>; FIRs: <a href="https://observablehq.com/@openaviation/flight-information-regions">Open Aviation</a>)
 </figcaption>
 
@@ -121,7 +126,7 @@ ${downloads}
 <details>
 <summary>About the data</summary>
 
-NAT-OTS tracks are from the Shanwick (EGGX) and Gander (CZQX) track messages as published by the FAA, recovered from [Internet Archive copies](https://web.archive.org/web/202611*/https://nms.aim.faa.gov/datanat/nat.json) of its feed. PACOTS westbound tracks are from Oakland (KZAK) track NOTAMs in the [FAA NOTAM Search](https://notams.aim.faa.gov/notamSearch/) archive. PACOTS eastbound tracks are issued by Fukuoka and are not published through the FAA, so no official copy could be found for November.
+NAT-OTS tracks are from the Shanwick (EGGX) and Gander (CZQX) track messages as published by the FAA, recovered from [Internet Archive copies](https://web.archive.org/web/202611*/https://nms.aim.faa.gov/datanat/nat.json) of its feed. PACOTS westbound tracks are from Oakland (KZAK) track NOTAMs in the [FAA NOTAM Search](https://notams.aim.faa.gov/notamSearch/) archive. PACOTS eastbound tracks are issued by Fukuoka and are not published through the FAA, so no official copy could be found for November. Those for 29 November come from an unofficial relay of the track messages (flycharts.app) and could not be checked; on other days the legend shows them as unavailable.
 
 Named fixes are placed using FAA CIFP (cycle 2612) and the UK and Ireland AIPs (ENR 4.4, AIRAC 26 November 2026). Some fixes in Japanese, Taiwanese, Canadian and French airspace (${[...new Set(allTracks.flatMap((t) => t.unresolved_fixes))].sort().join(", ")}) have no public coordinates, so those tracks stop at their last published position.
 

@@ -28,14 +28,20 @@ export function formatWindow(from, to) {
 
 // One legend entry per system and direction. The window shown is the one most
 // tracks in the group share; tracks with a different window are listed after it.
+// A direction with no tracks (e.g. no data for that day) is shown greyed out.
 export function legend(tracks) {
   const windowOf = (t) => formatWindow(t.valid_from_utc, t.valid_to_utc);
+  const directions = ["Westbound", "Eastbound"];
 
   return html`<div class="legend">
     ${d3.groups(tracks, (t) => t.system).map(
       ([system, systemTracks]) => html`<div class="legend-group">
         <strong>${system}</strong>
-        ${d3.groups(systemTracks, (t) => t.direction).map(([direction, group]) => {
+        ${sortByPresence(directions, systemTracks).map((direction) => {
+          const group = systemTracks.filter((t) => t.direction === direction);
+          if (!group.length) {
+            return html`<div class="legend-item unavailable">${swatch(direction, {muted: true})}<span>${direction}, data unavailable</span></div>`;
+          }
           const usual = d3.greatest(d3.rollups(group, (v) => v.length, windowOf), (d) => d[1])[0];
           const exceptions = group.filter((t) => windowOf(t) !== usual).map((t) => `track ${t.id}: ${windowOf(t)}`);
           return html`<div class="legend-item">
@@ -48,9 +54,15 @@ export function legend(tracks) {
   </div>`;
 }
 
+// Directions in the order they appear in the data, then any missing ones
+function sortByPresence(directions, tracks) {
+  const present = [...new Set(tracks.map((t) => t.direction))];
+  return [...present, ...directions.filter((d) => !present.includes(d))];
+}
+
 // Short line sample matching the map: westbound solid, eastbound dashed
-function swatch(direction) {
-  const {hex} = TRACK_STYLE[direction];
+function swatch(direction, {muted = false} = {}) {
+  const hex = muted ? "#bbb" : TRACK_STYLE[direction].hex;
   const dash = direction === "Eastbound" ? "6 4" : "none";
   return svg`<svg width="34" height="10" aria-hidden="true">
     <line x1="1" y1="5" x2="33" y2="5" stroke=${hex} stroke-width="3" stroke-dasharray=${dash} />

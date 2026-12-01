@@ -230,17 +230,19 @@ def main():
         "Organized oceanic tracks: NAT-OTS for 27 November 2026 and PACOTS for 29 November 2026 (Contrails.org oceanic tracks map).",
     )
 
-    # Month map: official tracks only
+    # Month map: official tracks, plus PACOTS eastbound where we have it (29 Nov only)
     days = [date(2026, 11, d).isoformat() for d in range(1, 31)]
-    month = [t for d in days for t in tracks_for(d, official)]
+    all_tracks = official + pacots_east
+    month = [t for d in days for t in tracks_for(d, all_tracks)]
     write_downloads(
         "oceanic-tracks-2026-11",
         month,
-        "Organized oceanic tracks for November 2026: NAT-OTS (both directions) and PACOTS westbound, from official track messages.",
+        "Organized oceanic tracks for November 2026: NAT-OTS (both directions) and PACOTS westbound from official track "
+        "messages, plus PACOTS eastbound for 29 November from an unofficial relay.",
     )
 
     write("tracks.json", {"tracks": for_map(one_day)})
-    november = {"days": [{"date": d, "tracks": for_map(tracks_for(d, official))} for d in days]}
+    november = {"days": [{"date": d, "tracks": for_map(tracks_for(d, all_tracks))} for d in days]}
     write("november.json", november)
 
     print(f"tracks.json: {len(one_day)} tracks")

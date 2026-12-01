@@ -7,6 +7,7 @@
 .legend-group { min-width: 260px; }
 .legend-item { display: flex; align-items: center; gap: 0.5rem; line-height: 1.6; }
 .legend-item .muted { color: var(--theme-foreground-muted); }
+.legend-item.unavailable { color: var(--theme-foreground-faint); }
 
 /* Height from the width, not vh: inside an auto-resizing iframe, vh grows with the iframe and the page never stops getting taller */
 #container { position: relative; height: clamp(380px, 75vw, 600px); margin: 0.75rem 0; border-radius: 8px; overflow: hidden; background: #000; }

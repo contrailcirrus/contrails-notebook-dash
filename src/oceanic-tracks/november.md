@@ -24,6 +24,12 @@ const ocean = FileAttachment("../@static/ne_110m_ocean.geojson").href;
 const firsTopo = FileAttachment("../global-contrail-heatmap/data/firs.topojson").json();
 const {days} = await FileAttachment("data/november.json").json();
 const allTracks = days.flatMap((d) => d.tracks);
+
+// Full track data (original route codes, flight levels, coordinates, sources); built by stage.py
+const downloads = html`<div class="downloads">
+  <a href=${FileAttachment("data/downloads/oceanic-tracks-2026-11.csv").href} download="oceanic-tracks-2026-11.csv">↓ Download data (CSV)</a>
+  <a href=${FileAttachment("data/downloads/oceanic-tracks-2026-11.json").href} download="oceanic-tracks-2026-11.json">↓ Download data (JSON)</a>
+</div>`;
 ```
 
 ```js
@@ -108,6 +114,8 @@ ${legend(day.tracks)}
 </figcaption>
 
 </figure>
+
+${downloads}
 </div>
 
 <details>
@@ -116,6 +124,8 @@ ${legend(day.tracks)}
 NAT-OTS tracks are from the Shanwick (EGGX) and Gander (CZQX) track messages as published by the FAA, recovered from [Internet Archive copies](https://web.archive.org/web/202611*/https://nms.aim.faa.gov/datanat/nat.json) of its feed. PACOTS westbound tracks are from Oakland (KZAK) track NOTAMs in the [FAA NOTAM Search](https://notams.aim.faa.gov/notamSearch/) archive. PACOTS eastbound tracks are issued by Fukuoka and are not published through the FAA, so no official copy could be found for November.
 
 Named fixes are placed using FAA CIFP (cycle 2612) and the UK and Ireland AIPs (ENR 4.4, AIRAC 26 November 2026). Some fixes in Japanese, Taiwanese, Canadian and French airspace (${[...new Set(allTracks.flatMap((t) => t.unresolved_fixes))].sort().join(", ")}) have no public coordinates, so those tracks stop at their last published position.
+
+The downloads list every track for 1–30 November: its letter or number, direction, validity times and flight levels, the route as written in the track message, and each waypoint with its converted latitude and longitude and where those came from. The CSV has one row per waypoint; the JSON has one object per track.
 
 Not for navigation.
 

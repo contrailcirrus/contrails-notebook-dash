@@ -19,5 +19,9 @@
 
 figcaption { font-size: 12px; }
 
+/* Data download links under the map (same style as the ContrailBench dashboards) */
+.downloads { display: flex; justify-content: flex-end; gap: 1rem; margin: 0.5rem 0 0; font-size: 12px; }
+.downloads a { color: var(--theme-foreground-muted); }
+
 /* Embedded in a Notebook post: the post has its own title and caption */
 .embedded .standalone-intro { display: none; }

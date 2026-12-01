@@ -1,10 +1,13 @@
 """
 Stage data for the Oceanic Tracks dashboards.
 
-Builds two files from the official track messages in `data/raw/`:
+Builds, from the track messages in `data/raw/`:
 
-- `data/tracks.json`    one day, for index.md: NAT-OTS on 27 Nov, PACOTS on 29 Nov
-- `data/november.json`  every day of November 2026, for november.md
+- `data/tracks.json`    map data for index.md: NAT-OTS on 27 Nov, PACOTS on 29 Nov
+- `data/november.json`  map data for november.md: every day of November 2026 (1-30)
+- `data/downloads/`     the same tracks as CSV (one row per waypoint) and JSON
+                        (one object per track), with route codes, flight levels,
+                        coordinates and sources, offered as downloads on the pages
 
 A "day" D holds the tracks that serve that day's traffic: NAT westbound tracks
 valid from D 1130Z, the NAT eastbound tracks for the following night (valid from
@@ -31,6 +34,7 @@ $ python3 stage.py
 ```
 """
 
+import csv
 import json
 import re
 from datetime import date, timedelta
@@ -111,7 +115,7 @@ def tdm_time(s):
 def parse_token(tok):
     """Return [lon, lat] for a lat/lon route token, or None for a named fix."""
     if m := NAT_COORD.match(tok):
-        return [-float(m[3]), int(m[1]) + (0.5 if m[2] else 0)]
+        return [-float(m[3]), float(m[1]) + (0.5 if m[2] else 0)]
     if m := PAC_COORD.match(tok):
         lon = float(m[2]) * (-1 if m[3] == "W" else 1)
         return [lon, float(m[1])]
@@ -127,20 +131,28 @@ EXPECTED_LONGITUDES = {
 }
 
 
-def route_to_path(route, fixes, system):
-    """Turn a route string into [[lon, lat], ...], skipping fixes we can't place."""
-    path, unresolved = [], []
+def route_waypoints(route, fixes, system):
+    """Each route token with its coordinates and where they came from.
+    Fixes without public coordinates get lat/lon None."""
+    waypoints = []
     for tok in route.split():
-        point = parse_token(tok)
+        point, source = parse_token(tok), "track message"
         if point is None and tok in fixes:
-            point = [fixes[tok]["lon"], fixes[tok]["lat"]]
+            point, source = [fixes[tok]["lon"], fixes[tok]["lat"]], fixes[tok]["source"]
             if not EXPECTED_LONGITUDES[system](point[0]):
                 raise ValueError(f"Fix {tok} at {point} is outside the {system} area; check fixes.json")
         if point is None:
-            unresolved.append(tok)
+            waypoints.append({"name": tok, "lat": None, "lon": None, "coordinate_source": "no public coordinates"})
         else:
-            path.append(point)
-    return [[round(x, 5), round(y, 5)] for x, y in unwrap(path)], unresolved
+            lon, lat = point
+            waypoints.append({"name": tok, "lat": round(lat, 5), "lon": round(lon, 5), "coordinate_source": source})
+    return waypoints
+
+
+def route_to_path(waypoints):
+    """Map path [[lon, lat], ...] from the waypoints we could place."""
+    path = [[w["lon"], w["lat"]] for w in waypoints if w["lat"] is not None]
+    return [[round(x, 5), round(y, 5)] for x, y in unwrap(path)]
 
 
 def unwrap(path):
@@ -161,7 +173,9 @@ def unwrap(path):
 
 def add_paths(tracks, fixes):
     for t in tracks:
-        t["path"], t["unresolved_fixes"] = route_to_path(t["route"], fixes, t["system"])
+        t["waypoints"] = route_waypoints(t["route"], fixes, t["system"])
+        t["path"] = route_to_path(t["waypoints"])
+        t["unresolved_fixes"] = [w["name"] for w in t["waypoints"] if w["lat"] is None]
         t["verified"] = t["official_source"] is not None
     return tracks
 
@@ -210,11 +224,23 @@ def main():
 
     # One-day map: NAT for 27 Nov, PACOTS (both directions) for 29 Nov
     one_day = tracks_for("2026-11-27", official, ["NAT-OTS"]) + pacots_east + tracks_for("2026-11-29", official, ["PACOTS"])
-    write("tracks.json", {"tracks": one_day})
+    write_downloads(
+        "oceanic-tracks-nat-2026-11-27-pacots-2026-11-29",
+        one_day,
+        "Organized oceanic tracks: NAT-OTS for 27 November 2026 and PACOTS for 29 November 2026 (Contrails.org oceanic tracks map).",
+    )
 
     # Month map: official tracks only
-    days = [date(2026, 11, d).isoformat() for d in range(1, 30)]
-    november = {"days": [{"date": d, "tracks": tracks_for(d, official)} for d in days]}
+    days = [date(2026, 11, d).isoformat() for d in range(1, 31)]
+    month = [t for d in days for t in tracks_for(d, official)]
+    write_downloads(
+        "oceanic-tracks-2026-11",
+        month,
+        "Organized oceanic tracks for November 2026: NAT-OTS (both directions) and PACOTS westbound, from official track messages.",
+    )
+
+    write("tracks.json", {"tracks": for_map(one_day)})
+    november = {"days": [{"date": d, "tracks": for_map(tracks_for(d, official))} for d in days]}
     write("november.json", november)
 
     print(f"tracks.json: {len(one_day)} tracks")
@@ -228,6 +254,70 @@ def main():
 
 def write(name, obj):
     (DATA / name).write_text(json.dumps(obj, separators=(",", ":")))
+
+
+def for_map(tracks):
+    """Tracks without the per-waypoint detail (that's in the downloads), to keep map data small."""
+    return [{k: v for k, v in t.items() if k != "waypoints"} for t in tracks]
+
+
+# ----- Downloads -----
+
+DOWNLOAD_NOTES = [
+    "One record per track. traffic_day groups tracks as on the map: NAT westbound tracks valid from that day's 1130Z, "
+    "NAT eastbound tracks for the following night (valid from 0100Z the next day), and PACOTS tracks starting that day.",
+    "route is the route as written in the track message. Waypoints are its tokens in order: named fixes (e.g. BALIX) "
+    "or coordinates (NAT '60/20' = 60N 20W, '6030/40' = 60.5N 40W; PACOTS '42N160E').",
+    "lat/lon are decimal degrees (WGS 84), longitude -180 to 180. Named fixes are placed using FAA CIFP cycle 2612 and the "
+    "UK and Ireland AIP ENR 4.4 (AIRAC 26 Nov 2026); fixes without public coordinates have empty lat/lon.",
+    "flight_levels are in hundreds of feet (340 = FL340), as listed in the NAT track message. PACOTS track NOTAMs do not list them.",
+    "source is the official message (NOTAM number). NAT messages are from FAA's NAT feed (nms.aim.faa.gov), recovered from "
+    "Internet Archive snapshots; PACOTS westbound from the FAA NOTAM Search archive (Oakland, KZAK). "
+    "Records with verified = false are from an unofficial relay (flycharts.app) and could not be checked.",
+    "Not for navigation. Map and data: Contrails.org, CC BY 4.0.",
+]
+
+
+def download_record(t):
+    return {
+        "traffic_day": traffic_day(t),
+        "system": t["system"],
+        "direction": t["direction"],
+        "track": t["id"],
+        "valid_from_utc": t["valid_from_utc"],
+        "valid_to_utc": t["valid_to_utc"],
+        "flight_levels": [int(f[2:]) for f in t["flight_levels"]] if t["flight_levels"] else None,
+        "route": t["route"],
+        "waypoints": [{**w, "lon": normalise_lon(w["lon"])} for w in t["waypoints"]],
+        "source": t["official_source"] or "flycharts.app relay (unofficial)",
+        "verified": t["verified"],
+    }
+
+
+def normalise_lon(lon):
+    return None if lon is None else round((lon + 180) % 360 - 180, 5)
+
+
+def write_downloads(name, tracks, description):
+    """Write DATA/downloads/<name>.json (one object per track) and .csv (one row per waypoint)."""
+    folder = DATA / "downloads"
+    folder.mkdir(exist_ok=True)
+    records = [download_record(t) for t in tracks]
+
+    doc = {"description": description, "notes": DOWNLOAD_NOTES, "tracks": records}
+    (folder / f"{name}.json").write_text(json.dumps(doc, indent=1))
+
+    columns = ["traffic_day", "system", "direction", "track", "valid_from_utc", "valid_to_utc", "flight_levels",
+               "source", "verified", "waypoint_order", "waypoint", "lat", "lon", "coordinate_source"]
+    with open(folder / f"{name}.csv", "w", newline="") as f:
+        out = csv.writer(f)
+        out.writerow(columns)
+        for r in records:
+            levels = " ".join(map(str, r["flight_levels"])) if r["flight_levels"] else ""
+            for i, w in enumerate(r["waypoints"], start=1):
+                out.writerow([r["traffic_day"], r["system"], r["direction"], r["track"], r["valid_from_utc"],
+                              r["valid_to_utc"], levels, r["source"], str(r["verified"]).lower(), i, w["name"], w["lat"], w["lon"],
+                              w["coordinate_source"]])
 
 
 if __name__ == "__main__":

@@ -94,7 +94,7 @@ const dayLabel = new Date(day.date).toLocaleDateString("en-GB", {weekday: "long"
 ## Organized oceanic tracks, November 2026
 
 <div class="small">
-The North Atlantic and Pacific tracks are redrawn every day to follow the jet stream. Step through November to see how much they move; hover over a track for its route, validity times and flight levels.
+The North Atlantic and Pacific tracks are redrawn every day to follow the jet stream.
 </div>
 
 <div class="map-controls">${mapTypeInput}${viewButtons}</div>

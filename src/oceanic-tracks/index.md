@@ -51,7 +51,7 @@ const viewButtons = html`<div class="view-buttons">${button("Both oceans", "both
 ## Organized oceanic tracks
 
 <div class="small">
-North Atlantic tracks for 27 November 2026 and Pacific tracks for 29 November 2026. Westbound tracks are blue and eastbound tracks orange; hover over a track for its route, validity times and flight levels.
+North Atlantic tracks for 27 November 2026 and Pacific tracks for 29 November 2026.
 </div>
 
 <div class="map-controls">${mapTypeInput}${viewButtons}</div>

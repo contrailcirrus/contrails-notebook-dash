@@ -10,7 +10,8 @@ export const TRACK_STYLE = {
   Eastbound: {rgb: [242, 100, 0], hex: "#f26400"},
 };
 
-// Full names, shown when hovering over the abbreviations
+// Full names, shown when hovering over, clicking or tapping the abbreviations
+// (a title attribute alone never shows on touch screens)
 export const SYSTEM_NAMES = {
   "NAT-OTS": "North Atlantic Organized Track System",
   PACOTS: "Pacific Organized Track System",
@@ -50,7 +51,7 @@ export function legend(tracks) {
         return html`<span>${swatch(direction)} ${name} ${hours(usualWindow(group))}</span>`;
       });
       return html`<div class="legend-line">
-        <strong><abbr title=${SYSTEM_NAMES[system]}>${system}</abbr>:</strong> ${parts[0]} · ${parts[1]} UTC
+        <strong><abbr tabindex="0" data-full=${SYSTEM_NAMES[system]} aria-description=${SYSTEM_NAMES[system]}>${system}</abbr>:</strong> ${parts[0]} · ${parts[1]} UTC
       </div>`;
     })}
   </div>`;

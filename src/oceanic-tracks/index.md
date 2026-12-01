@@ -20,6 +20,12 @@ const land = FileAttachment("../@static/ne_110m_land.geojson").href;
 const ocean = FileAttachment("../@static/ne_110m_ocean.geojson").href;
 const firsTopo = FileAttachment("../global-contrail-heatmap/data/firs.topojson").json();
 const {tracks} = await FileAttachment("data/tracks.json").json();
+
+// Full track data (original route codes, flight levels, coordinates, sources); built by stage.py
+const downloads = html`<div class="downloads">
+  <a href=${FileAttachment("data/downloads/oceanic-tracks-nat-2026-11-27-pacots-2026-11-29.csv").href} download="oceanic-tracks-nat-2026-11-27-pacots-2026-11-29.csv">↓ Download data (CSV)</a>
+  <a href=${FileAttachment("data/downloads/oceanic-tracks-nat-2026-11-27-pacots-2026-11-29.json").href} download="oceanic-tracks-nat-2026-11-27-pacots-2026-11-29.json">↓ Download data (JSON)</a>
+</div>`;
 ```
 
 ```js
@@ -62,6 +68,8 @@ ${legend(tracks)}
 </figcaption>
 
 </figure>
+
+${downloads}
 </div>
 
 <details>
@@ -70,6 +78,8 @@ ${legend(tracks)}
 NAT-OTS tracks are from the Shanwick (EGGX 1127/26) and Gander (CZQX 1128/26) track messages, as published by the FAA and preserved by the [Internet Archive](https://web.archive.org/web/20261127212022/https://nms.aim.faa.gov/datanat/nat.json). PACOTS westbound tracks are from Oakland (KZAK) TDM NOTAMs A5695/26–A5700/26, also published by the FAA. PACOTS eastbound tracks are issued by Fukuoka and are not available from the FAA, so they could not be checked against an official message.
 
 Named fixes are placed using FAA CIFP (cycle 2612) and the UK and Ireland AIPs (ENR 4.4, AIRAC 26 November 2026). Some fixes in Japanese and Taiwanese airspace (${[...new Set(tracks.flatMap((t) => t.unresolved_fixes))].sort().join(", ")}) have no public coordinates, so those tracks stop at their last published position.
+
+The downloads list every track on this map: its letter or number, direction, validity times and flight levels, the route as written in the track message, and each waypoint with its converted latitude and longitude and where those came from. The CSV has one row per waypoint; the JSON has one object per track.
 
 Not for navigation.
 

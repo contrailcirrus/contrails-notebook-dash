@@ -35,7 +35,7 @@ const firs = {...allFirs, features: allFirs.features.filter((f) => f.properties.
 ```
 
 ```js
-const mapTypeInput = Inputs.radio(["globe", "flat"], {value: "globe", label: "Map type"});
+const mapTypeInput = Inputs.radio(["globe", "flat"], {value: "flat", label: "Map type"});
 const mapType = Generators.input(mapTypeInput);
 ```
 

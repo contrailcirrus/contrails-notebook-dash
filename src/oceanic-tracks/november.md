@@ -22,10 +22,9 @@ const firsTopo = FileAttachment("../global-contrail-heatmap/data/firs.topojson")
 const {days} = await FileAttachment("data/november.json").json();
 const allTracks = days.flatMap((d) => d.tracks);
 
-// Full track data (original route codes, flight levels, coordinates, sources); built by stage.py
-const csv = FileAttachment("data/downloads/oceanic-tracks-2026-11.csv").href;
+// Download: full track data as JSON (original route codes, flight levels, coordinates, sources); built by stage.py
 const json = FileAttachment("data/downloads/oceanic-tracks-2026-11.json").href;
-const downloads = html`Download data: <a href=${csv} download="oceanic-tracks-2026-11.csv">CSV</a>, <a href=${json} download="oceanic-tracks-2026-11.json">JSON</a>`;
+const data = html`<a href=${json} download="oceanic-tracks-2026-11.json">Data</a>`;
 ```
 
 ```js
@@ -107,22 +106,21 @@ ${legend(day.tracks)}
 <div id="container"></div>
 
 <div class="small">
-Each day shows the tracks whose validity starts that day.<br/>
-(Map: <a href="https://contrails.org">Contrails.org</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; track data: FAA track messages; basemap: <a href="https://www.naturalearthdata.com/">Natural Earth</a>; FIRs: <a href="https://observablehq.com/@openaviation/flight-information-regions">Open Aviation</a>)<br/>${downloads}
+${data} based on FAA track messages; basemap from <a href="https://www.naturalearthdata.com/">Natural Earth</a>; FIRs from <a href="https://observablehq.com/@openaviation/flight-information-regions">Open Aviation</a>. <a href="https://contrails.org">Contrails.org</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
 </div>
 
 <details>
 <summary>About the data</summary>
 
-The tracks come from two organized track systems. **NAT-OTS** is the North Atlantic Organized Track System, published twice a day by Shanwick (UK and Ireland) and Gander (Canada) oceanic control: westbound tracks for the daytime flow from Europe, eastbound tracks for the overnight flow from North America. **PACOTS** is the Pacific Organized Track System, published by Oakland (USA) and Fukuoka (Japan) for flights between North America, Hawaii and Asia. Both are redrawn daily to make the most of the jet stream. All times are UTC.
+The tracks come from two organized track systems. **NAT-OTS** is the North Atlantic Organized Track System, published twice a day by Shanwick (UK and Ireland) and Gander (Canada) oceanic control: westbound tracks for the daytime flow from Europe, eastbound tracks for the overnight flow from North America. **PACOTS** is the Pacific Organized Track System, published by Oakland (USA) and Fukuoka (Japan) for flights between North America, Hawaii and Asia. Both are redrawn daily to make the most of the jet stream. All times are UTC, and each day shows the tracks whose validity starts that day; Pacific westbound tracks starting at 1900 run until 0800 the next morning, marked (+1).
 
 NAT-OTS tracks are from the Shanwick (EGGX) and Gander (CZQX) track messages as published by the FAA, recovered from [Internet Archive copies](https://web.archive.org/web/202611*/https://nms.aim.faa.gov/datanat/nat.json) of its feed. PACOTS westbound tracks are from Oakland (KZAK) track NOTAMs in the [FAA NOTAM Search](https://notams.aim.faa.gov/notamSearch/) archive. PACOTS eastbound tracks are issued by Fukuoka and are not published through the FAA, so no official copy could be found for November. Those for 29 November come from an unofficial relay of the track messages (flycharts.app) and could not be checked; on other days the legend shows them as unavailable.
 
-Named fixes are placed using FAA CIFP (cycle 2612) and the UK, Ireland and France AIPs (ENR 4.4, AIRAC 26 November 2026). Fixes in Japanese airspace, and JOWEN off British Columbia, have no public official source (Japan's AIP needs a login), so their positions are from [OpenNav](https://opennav.com), an unofficial navigation-data site. They fit the published routes, but treat them as approximate; a track's tooltip says when it uses them, and the downloads mark them as unofficial.
+Named fixes are placed using FAA CIFP (cycle 2612) and the UK, Ireland and France AIPs (ENR 4.4, AIRAC 26 November 2026). Fixes in Japanese airspace, and JOWEN off British Columbia, have no public official source (Japan's AIP needs a login), so their positions are from [OpenNav](https://opennav.com), an unofficial navigation-data site. They fit the published routes, but treat them as approximate; a track's tooltip says when it uses them, and the data download marks them as unofficial.
 
 To see how far the tracks move over the month, draw every November track faintly under the selected day: ${showMonthInput}
 
-The downloads list every track for 1–30 November: its letter or number, direction, validity times and flight levels, the route as written in the track message, and each waypoint with its converted latitude and longitude and where those came from. The CSV has one row per waypoint; the JSON has one object per track.
+The data download (JSON) lists every track for 1–30 November: its letter or number, direction, validity times and flight levels, the route as written in the track message, and each waypoint with its converted latitude and longitude and where those came from.
 
 Not for navigation.
 

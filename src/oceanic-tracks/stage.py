@@ -5,9 +5,9 @@ Builds, from the track messages in `data/raw/`:
 
 - `data/tracks.json`    map data for index.md: NAT-OTS on 27 Nov, PACOTS on 29 Nov
 - `data/november.json`  map data for november.md: every day of November 2026 (1-30)
-- `data/downloads/`     the same tracks as CSV (one row per waypoint) and JSON
-                        (one object per track), with route codes, flight levels,
-                        coordinates and sources, offered as downloads on the pages
+- `data/downloads/`     the same tracks as JSON (one object per track), with route
+                        codes, flight levels, coordinates and sources, offered as
+                        downloads on the pages
 
 A day D holds the tracks whose validity starts on D (UTC). Only the PACOTS
 westbound tracks that start at 1900Z run past midnight, until 0800Z on D+1.
@@ -35,7 +35,6 @@ $ python3 stage.py
 ```
 """
 
-import csv
 import json
 import re
 from datetime import date
@@ -271,7 +270,7 @@ DOWNLOAD_NOTES = [
     "lat/lon are decimal degrees (WGS 84), longitude -180 to 180. Named fixes are placed using FAA CIFP cycle 2612 and the "
     "UK, Ireland and France AIP ENR 4.4 (AIRAC 26 Nov 2026). Fixes in Japanese airspace and JOWEN (Canada) have no "
     "public official source: their positions are from OpenNav (opennav.com), an unofficial navigation-data site, and "
-    "coordinate_source says so. Fixes with no position at all have empty lat/lon.",
+    "coordinate_source says so. Fixes with no position at all have null lat/lon.",
     "flight_levels are in hundreds of feet (340 = FL340), as listed in the NAT track message. PACOTS track NOTAMs do not list them.",
     "source is the official message (NOTAM number). NAT messages are from FAA's NAT feed (nms.aim.faa.gov), recovered from "
     "Internet Archive snapshots; PACOTS westbound from the FAA NOTAM Search archive (Oakland, KZAK). "
@@ -301,25 +300,11 @@ def normalise_lon(lon):
 
 
 def write_downloads(name, tracks, description):
-    """Write DATA/downloads/<name>.json (one object per track) and .csv (one row per waypoint)."""
+    """Write DATA/downloads/<name>.json (one object per track)."""
     folder = DATA / "downloads"
     folder.mkdir(exist_ok=True)
-    records = [download_record(t) for t in tracks]
-
-    doc = {"description": description, "notes": DOWNLOAD_NOTES, "tracks": records}
+    doc = {"description": description, "notes": DOWNLOAD_NOTES, "tracks": [download_record(t) for t in tracks]}
     (folder / f"{name}.json").write_text(json.dumps(doc, indent=1))
-
-    columns = ["date", "system", "direction", "track", "valid_from_utc", "valid_to_utc", "flight_levels",
-               "source", "verified", "waypoint_order", "waypoint", "lat", "lon", "coordinate_source"]
-    with open(folder / f"{name}.csv", "w", newline="") as f:
-        out = csv.writer(f)
-        out.writerow(columns)
-        for r in records:
-            levels = " ".join(map(str, r["flight_levels"])) if r["flight_levels"] else ""
-            for i, w in enumerate(r["waypoints"], start=1):
-                out.writerow([r["date"], r["system"], r["direction"], r["track"], r["valid_from_utc"],
-                              r["valid_to_utc"], levels, r["source"], str(r["verified"]).lower(), i, w["name"], w["lat"], w["lon"],
-                              w["coordinate_source"]])
 
 
 if __name__ == "__main__":

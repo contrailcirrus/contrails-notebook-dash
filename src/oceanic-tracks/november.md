@@ -41,7 +41,7 @@ const firs = {...allFirs, features: allFirs.features.filter((f) => f.properties.
 <!-- Inputs -->
 
 ```js
-const mapTypeInput = Inputs.radio(["globe", "flat"], {value: "flat", label: "Map type"});
+const mapTypeInput = Inputs.radio(["globe", "flat"], {value: "flat"});
 const mapType = Generators.input(mapTypeInput);
 
 // Open on the latest day that has every track system (Pacific eastbound is
@@ -49,7 +49,9 @@ const mapType = Generators.input(mapTypeInput);
 const hasPacificEastbound = (d) => d.tracks.some((t) => t.system === "PACOTS" && t.direction === "Eastbound");
 const defaultDay = days.findLastIndex(hasPacificEastbound) + 1 || days.length;
 
-const dayInput = Inputs.range([1, days.length], {step: 1, value: defaultDay, label: "November"});
+// Slider only: the number box is hidden in CSS, and the date is shown as a heading
+const dayInput = Inputs.range([1, days.length], {step: 1, value: defaultDay});
+dayInput.classList.add("day-slider");
 const dayNumber = Generators.input(dayInput);
 
 const showMonthInput = Inputs.toggle({label: "Show the whole month faintly", value: false});
@@ -83,7 +85,7 @@ const map = createTracksMap(document.getElementById("container"), {mapType, land
 invalidation.then(() => map.destroy());
 
 const button = (text, view) => Object.assign(html`<button type="button">${text}</button>`, {onclick: () => map.flyTo(view)});
-const viewButtons = html`<div>${button("Both oceans", "both")}${button("North Atlantic", "atlantic")}${button("Pacific", "pacific")}</div>`;
+const viewButtons = html`<div class="view-buttons">${button("Both oceans", "both")}${button("North Atlantic", "atlantic")}${button("Pacific", "pacific")}</div>`;
 ```
 
 ```js
@@ -105,7 +107,7 @@ The North Atlantic and Pacific track systems are redrawn every day to follow the
 <figure>
 
 <div class="map-controls">${mapTypeInput}${viewButtons}</div>
-<div class="map-controls">${dayInput}${playButton}${showMonthInput}</div>
+<div class="map-controls">${dayInput}${playButton}</div>
 
 ## ${dayLabel}
 
@@ -129,6 +131,8 @@ ${downloads}
 NAT-OTS tracks are from the Shanwick (EGGX) and Gander (CZQX) track messages as published by the FAA, recovered from [Internet Archive copies](https://web.archive.org/web/202611*/https://nms.aim.faa.gov/datanat/nat.json) of its feed. PACOTS westbound tracks are from Oakland (KZAK) track NOTAMs in the [FAA NOTAM Search](https://notams.aim.faa.gov/notamSearch/) archive. PACOTS eastbound tracks are issued by Fukuoka and are not published through the FAA, so no official copy could be found for November. Those for 29 November come from an unofficial relay of the track messages (flycharts.app) and could not be checked; on other days the legend shows them as unavailable.
 
 Named fixes are placed using FAA CIFP (cycle 2612) and the UK, Ireland and France AIPs (ENR 4.4, AIRAC 26 November 2026). Some fixes in Japanese, Taiwanese and Canadian airspace (${[...new Set(allTracks.flatMap((t) => t.unresolved_fixes))].sort().join(", ")}) have no public coordinates, so those tracks stop at their last published position.
+
+To see how far the tracks move over the month, draw every November track faintly under the selected day: ${showMonthInput}
 
 The downloads list every track for 1–30 November: its letter or number, direction, validity times and flight levels, the route as written in the track message, and each waypoint with its converted latitude and longitude and where those came from. The CSV has one row per waypoint; the JSON has one object per track.
 

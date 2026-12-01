@@ -1,4 +1,4 @@
-// Track styling, time formatting and the legend for the oceanic tracks map.
+// Track styling, time formatting (used by the tooltips) and the legend.
 
 import * as d3 from "npm:d3";
 import {html, svg} from "npm:htl";
@@ -26,45 +26,36 @@ export function formatWindow(from, to) {
   return `${hhmm(a)} UTC ${dayMonth(a)} – ${hhmm(b)} UTC ${dayMonth(b)}`;
 }
 
-// One legend entry per system and direction. The window shown is the one most
-// tracks in the group share; tracks with a different window are listed after it.
-// A direction with no tracks (e.g. no data for that day) is shown greyed out.
+// One short line per system, e.g. "NAT-OTS: ── W 1130–1900 · ┄ E 0100–0800 UTC".
+// Each direction shows the validity hours most of its tracks share (tooltips
+// give each track's own window). A direction with no tracks that day is greyed out.
 export function legend(tracks) {
-  const windowOf = (t) => formatWindow(t.valid_from_utc, t.valid_to_utc);
-  const directions = ["Westbound", "Eastbound"];
-
   return html`<div class="legend">
-    ${d3.groups(tracks, (t) => t.system).map(
-      ([system, systemTracks]) => html`<div class="legend-group">
-        <strong>${system}</strong>
-        ${sortByPresence(directions, systemTracks).map((direction) => {
-          const group = systemTracks.filter((t) => t.direction === direction);
-          if (!group.length) {
-            return html`<div class="legend-item unavailable">${swatch(direction, {muted: true})}<span>${direction}, data unavailable</span></div>`;
-          }
-          const usual = d3.greatest(d3.rollups(group, (v) => v.length, windowOf), (d) => d[1])[0];
-          const exceptions = group.filter((t) => windowOf(t) !== usual).map((t) => `track ${t.id}: ${windowOf(t)}`);
-          return html`<div class="legend-item">
-            ${swatch(direction)}
-            <span>${direction}, ${usual}${exceptions.length ? html` <span class="muted">(${exceptions.join("; ")})</span>` : ""}</span>
-          </div>`;
-        })}
-      </div>`,
-    )}
+    ${d3.groups(tracks, (t) => t.system).map(([system, systemTracks]) => {
+      const parts = ["Westbound", "Eastbound"].map((direction) => {
+        const group = systemTracks.filter((t) => t.direction === direction);
+        const letter = direction[0];
+        if (!group.length) {
+          return html`<span class="unavailable">${swatch(direction, {muted: true})} ${letter} unavailable</span>`;
+        }
+        return html`<span>${swatch(direction)} ${letter} ${usualHours(group)}</span>`;
+      });
+      return html`<div class="legend-line"><strong>${system}:</strong> ${parts[0]} · ${parts[1]} UTC</div>`;
+    })}
   </div>`;
 }
 
-// Directions in the order they appear in the data, then any missing ones
-function sortByPresence(directions, tracks) {
-  const present = [...new Set(tracks.map((t) => t.direction))];
-  return [...present, ...directions.filter((d) => !present.includes(d))];
+// "1130–1900": the validity hours most tracks in the group share
+function usualHours(group) {
+  const hours = (t) => `${hhmm(parseUtc(t.valid_from_utc))}–${hhmm(parseUtc(t.valid_to_utc))}`;
+  return d3.greatest(d3.rollups(group, (v) => v.length, hours), (d) => d[1])[0];
 }
 
 // Short line sample matching the map: westbound solid, eastbound dashed
 function swatch(direction, {muted = false} = {}) {
   const hex = muted ? "#bbb" : TRACK_STYLE[direction].hex;
-  const dash = direction === "Eastbound" ? "6 4" : "none";
-  return svg`<svg width="34" height="10" aria-hidden="true">
-    <line x1="1" y1="5" x2="33" y2="5" stroke=${hex} stroke-width="3" stroke-dasharray=${dash} />
+  const dash = direction === "Eastbound" ? "4 3" : "none";
+  return svg`<svg width="22" height="8" aria-hidden="true">
+    <line x1="1" y1="4" x2="21" y2="4" stroke=${hex} stroke-width="2.5" stroke-dasharray=${dash} />
   </svg>`;
 }

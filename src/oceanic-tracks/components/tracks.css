@@ -1,16 +1,29 @@
 /* Styles shared by the oceanic tracks pages */
 
-.map-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; }
-.map-controls button { padding: 0.3em 0.8em; margin-right: 0.5rem; background: var(--theme-background); }
+/* Controls: map type and view buttons on one row; day slider on the next */
+.map-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; margin-bottom: 0.4rem; }
+.map-controls form { width: auto; margin: 0 !important; }
+.map-controls button { padding: 0.25em 0.6em; font-size: 13px; background: var(--theme-background); }
+.map-controls .view-buttons { display: flex; gap: 0.35rem; }
+/* Day slider: range only, no number box (the date is shown as a heading) */
+.day-slider { flex: 1 1 12rem; }
+.day-slider input[type="number"] { display: none; }
+.day-slider input[type="range"] { width: 100%; max-width: none; }
 
-.legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin: 0.5rem 0; font-size: 13px; }
-.legend-group { min-width: 260px; }
-.legend-item { display: flex; align-items: center; gap: 0.5rem; line-height: 1.6; }
-.legend-item .muted { color: var(--theme-foreground-muted); }
-.legend-item.unavailable { color: var(--theme-foreground-faint); }
+/* Legend: one short line per system */
+.legend { margin: 0.4rem 0; font-size: 13px; line-height: 1.6; }
+.legend-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.35rem; }
+.legend-line svg { vertical-align: middle; }
+.legend-line .unavailable { color: var(--theme-foreground-faint); }
 
-/* Height from the width, not vh: inside an auto-resizing iframe, vh grows with the iframe and the page never stops getting taller */
-#container { position: relative; height: clamp(380px, 75vw, 600px); margin: 0.75rem 0; border-radius: 8px; overflow: hidden; background: #000; }
+/* Map: square, sized from its own width (not vw, which includes page margins
+   and, inside an auto-resizing iframe, would keep growing the page) */
+#container { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: 600px; margin: 0.5rem 0; border-radius: 8px; overflow: hidden; background: #000; }
+
+/* Touch screens: the map ignores swipes (so the page scrolls) until tapped */
+#container.locked, #container.locked * { touch-action: pan-y !important; }
+.map-hint { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 4px 10px; border-radius: 12px; background: rgba(22, 26, 38, 0.75); color: #fff; font: 12px var(--sans-serif); pointer-events: none; }
+#container:not(.locked) .map-hint { display: none; }
 
 /* Track and FIR labels are HTML laid over the map canvas */
 .label-overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
@@ -26,3 +39,12 @@ figcaption { font-size: 12px; }
 
 /* Embedded in a Notebook post: the post has its own title and caption */
 .embedded .standalone-intro { display: none; }
+
+/* Phones: use the full width. No page margins or card padding; the map runs
+   edge to edge and the text around it keeps a small inset. */
+@media (max-width: 500px) {
+  #observablehq-center { margin-left: 0; margin-right: 0; }
+  .card { padding: 0; border: none; border-radius: 0; background: none; }
+  .card figure > :not(#container), .card > :not(figure), details, .standalone-intro { padding-left: 10px; padding-right: 10px; }
+  #container { border-radius: 0; }
+}

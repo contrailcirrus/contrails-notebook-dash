@@ -78,7 +78,10 @@ const allData = await FileAttachment("benchmarks.csv").csv({ typed: true });
 ```js
 const FORECASTS = new Map([
   ["Contrails.org", "contrails-org"],
+  ["ERA5", "era5"],
   ["Google", "google"],
+  ["UKMO", "ukmo"],
+  ["GFS", "gfs"],
 ]);
 const OBSERVATIONS = new Map([
   ["IAGOS", "iagos"],
@@ -89,20 +92,35 @@ const SEASONS = new Map([
   ["Annual", "annual"],
   ["Spring", "spring"],
   ["Summer", "summer"],
-  ["Fall", "autumn"],
+  ["Autumn", "autumn"],
   ["Winter", "winter"],
 ]);
 const REGIONS = new Map([
   ["Global", "global"],
-  ["USA", "conus"],
+  ["USA", "usa"],
+  ["Europe", "europe"],
+  ["North Atlantic", "north_atlantic"],
+]);
+const LEADS = new Map([
+  ["+0h", 0],
+  ["+12h", 12],
+  ["+24h", 24],
+  ["+36h", 36],
+  ["", null],  // reserved for reanalysis
 ]);
 
 const DATA_DIMS = [
   ["forecast", FORECASTS],
+  ["lead", LEADS],
   ["observations", OBSERVATIONS],
   ["season", SEASONS],
   ["region", REGIONS],
 ];
+
+const RESTRICTED_LEADS = new Map([
+  ["era5", null],
+  ["google", ["+0h"]],
+]);
 
 ```
 
@@ -129,7 +147,7 @@ const OPACITY = new Map([
 
 <!-- Available combinations of benchmarks -->
 ```js
-const benchId = (r) => [r.forecast, r.observations, r.season, r.region].join("-");
+const benchId = (r) => [r.region, r.season, r.forecast, r.observations].join("-");
 const available = new Set(
   allData.flatMap((d) =>
     [...OBSERVATIONS.values()]
@@ -151,30 +169,88 @@ const curveControlFactory = () => {
     };
 
     const inputs = {
-        forecast: Inputs.select(FORECASTS, { value: "contrails-org" }),
-        observations: Inputs.select(OBSERVATIONS, { value: "iagos" }),
-        season: Inputs.select(SEASONS, { value: "annual" }),
-        region: Inputs.select(REGIONS, { value: "global" }),
+        region: Inputs.select(REGIONS),
+        season: Inputs.select(SEASONS),
+        forecast: Inputs.select(FORECASTS),
+        lead: Inputs.select(LEADS),
+        observations: Inputs.select(OBSERVATIONS),
         color: Inputs.select(COLOR),
         stroke: Inputs.select(STROKE),
         opacity: Inputs.select(OPACITY),
         remove: Inputs.button("×", { reduce: removeSelf }),
     }
 
+    // Hide null lead time option used for reanalysis
+    const leadSelect = inputs.lead.querySelector("select");
+    for (const option of leadSelect) {
+      if (option.textContent === "") {
+        option.hidden = true;
+      }
+    }
+
     const form = Inputs.form(inputs, { template: (inputs) => {
-        return html`<div class="curve-control">${inputs.forecast}·${inputs.observations}·${inputs.season}·${inputs.region}<div class="curve-style">${inputs.color}·${inputs.stroke}·${inputs.opacity}${inputs.remove}</div></div>`
+        return html`<div class="curve-control">${inputs.forecast}${inputs.lead}·${inputs.observations}·${inputs.season}·${inputs.region}<div class="curve-style">${inputs.color}·${inputs.stroke}·${inputs.opacity}${inputs.remove}</div></div>`
     }});
 
-    console.log(available);
-    const updateAvailable = () => {
+    // Restrict available benchmarks
+    const restrictAvailable = () => {
       const current = form.value;
       for (const [key, map] of DATA_DIMS) {
+        if (key === "lead") continue;  // restricted separately based on forecast
         for (const option of inputs[key].querySelectorAll("option")) {
           const value = map.get(option.textContent);
           option.disabled = !available.has(benchId({ ...current, [key]: value }));
         }
       }
+    }
+
+    // Restrict lead times based on selected forecast
+    const restrictLeads = () => {
+      const forecast = form.value.forecast;
+      
+      const reset = () => {
+        if (leadSelect.selectedOptions[0]?.disabled) {
+          const firstAllowed = [...leadSelect.options].find((o) => !o.disabled);
+          if (firstAllowed) inputs.lead.value = LEADS.get(firstAllowed.textContent);
+        }
+      }
+      
+      // Case 1: if not set explicitly, allow anything except null
+      if (!RESTRICTED_LEADS.has(forecast)) {
+        for (const option of leadSelect) {
+          option.disabled = option.textContent === "";
+        }
+        inputs.lead.style.display = "";
+        leadSelect.disabled = false;
+        reset(); return;
+      }
+        
+      const restricted = RESTRICTED_LEADS.get(forecast);
+    
+      // Case 2: if null (reanalysis), only allow null and hide selector
+      if (restricted == null) {
+        for (const option of leadSelect) {
+          option.disabled = option.textContent !== "";
+        }
+        inputs.lead.style.display = "none";
+        leadSelect.disabled = true;
+        reset(); return;
+      }
+
+      // Case 3: allow restricted subset; display but disable other options.
+      for (const option of leadSelect) {
+        option.disabled = !restricted.includes(option.textContent);
+      }
+      inputs.lead.style.display = "";
+      leadSelect.disabled = false;
+      reset();
     };
+
+    const updateAvailable = () => {
+      restrictAvailable();
+      restrictLeads();
+    }
+
     form.addEventListener("input", updateAvailable);
     updateAvailable();
 
@@ -212,18 +288,30 @@ const fixed = DATA_DIMS.filter((d) => !varying.includes(d));
 const keyOf = (map, value) =>
   [...map].find(([k, v]) => v === value)[0];
 
+const labelOf = (curve, dims) => {
+    const special = dims.filter(([k, v]) => k === "forecast" || k === "lead");
+    const prefix = special.length == 2 ? special : [];
+    const suffix = dims.filter((d) => !prefix.includes(d));
+    return [
+      prefix
+        .filter(([k, v]) => curve[k] != null)
+        .map(([k, v]) => keyOf(v, curve[k]))
+        .join(" "),
+      suffix
+        .filter(([k, v]) => curve[k] != null)
+        .map(([k, v]) => keyOf(v, curve[k]))
+        .join(" · ")
+    ].filter((s) => s).join(" · ");
+}
+
 const legendEntries = (
   varying.length == 0 ? [] : curves.map((curve) => ({
     ...curve,
-    label: varying.map(([k, v]) => keyOf(v, curve[k])).join(" · "),
+    label: labelOf(curve, varying)
   })
 ));
 
-const subtitle = (
-  fixed.length == 0 || curves.length == 0 ? "" : fixed.map(
-    ([k, v]) => keyOf(v, curves[0][k])
-  ).join(" · ")
-);
+const subtitle = fixed.length == 0 || curves.length == 0 ? "" : labelOf(curves[0], fixed);
 
 ```
 
@@ -233,15 +321,24 @@ const W = Math.min(width - 32, 760);  // subtracting padding of 2rem = 32px
 const H = Math.max(250, Math.round(W * (470 / 760)));
 const screenAngleDeg = (Math.atan2(H / 100, W / 28) * 180) / Math.PI;
 
-const curveMarks = (curve) => {
-  const curveData = allData.filter(
-    (d) =>
-      d.region === curve.region &&
-      d.season === curve.season &&
-      d.forecast === curve.forecast,
+const curveData = (curve) => {
+  return allData.filter((d) =>
+    d.region === curve.region &&
+    d.season === curve.season &&
+    d.forecast === curve.forecast &&
+    d.min_lead === curve.lead
   );
+}
+
+const xmax = Math.max(
+  20,
+  1 + d3.max(curves.flatMap(curveData), (d) => d.penalty * 100) ?? 0,
+);
+
+const curveMarks = (curve) => {
+  const data = curveData(curve);
   return [
-    Plot.line(curveData, {
+    Plot.line(data, {
       x: (d) => d.penalty * 100,
       y: (d) => d[`${curve.observations}_hit_rate`] * 100,
       stroke: curve.color,
@@ -250,7 +347,7 @@ const curveMarks = (curve) => {
       strokeDasharray: curve.stroke,
       strokeLinecap: "round",
     }),
-    Plot.dot(curveData, {
+    Plot.dot(data, {
       x: (d) => d.penalty * 100,
       y: (d) => d[`${curve.observations}_hit_rate`] * 100,
       r: 4,
@@ -285,7 +382,7 @@ const marks = [
   Plot.line(
     [
       [0, 0],
-      [32, 32],
+      [xmax, xmax],
     ],
     { stroke: "#939598", strokeDasharray: "4 3", strokeWidth: 1 },
   ),
@@ -311,7 +408,7 @@ const chart = Plot.plot({
   marginTop: 24,
   x: {
     label: "Flight distance in forecast PCR (%)",
-    domain: [0, 32],
+    domain: [0, xmax],
     line: true,
     labelOffset: 42,
   },

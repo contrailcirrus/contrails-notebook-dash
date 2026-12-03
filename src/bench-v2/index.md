@@ -87,6 +87,9 @@ const OBSERVATIONS = new Map([
   ["IAGOS", "iagos"],
   ["GRUAN", "gruan"],
   ["ContrailWatch", "contrailwatch"],
+  ["Imperial", "imperial_medium"],
+  ["Imperial (strict)", "imperial_high"],
+  ["Imperial (relaxed)", "imperial_low"],
 ]);
 const SEASONS = new Map([
   ["Annual", "annual"],
@@ -130,6 +133,7 @@ const COLOR = new Map([
   ["Black", "#161a26"],
   ["Blue", "#1093ff"],
   ["Orange", "#f26400"],
+  ["Navy", "#000080"],
 ]);
 const STROKE = new Map([
   ["Solid", "none"],
@@ -332,7 +336,7 @@ const curveData = (curve) => {
 
 const xmax = Math.max(
   20,
-  1 + d3.max(curves.flatMap(curveData), (d) => d.penalty * 100) ?? 0,
+  1 + (d3.max(curves.flatMap(curveData), (d) => d.penalty * 100) ?? 0),
 );
 
 const curveMarks = (curve) => {

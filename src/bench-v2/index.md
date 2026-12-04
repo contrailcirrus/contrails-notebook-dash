@@ -63,15 +63,22 @@ title: ContrailBench v1
     cursor: pointer;
   }
 
+  .extras form > label {
+    width: auto;
+    white-space: nowrap;
+  }
+
 </style>
 
 ```js
 import "../@components/observer.js";
+
 ```
 
 <!-- Benchmark data -->
 ```js
 const allData = await FileAttachment("benchmarks.csv").csv({ typed: true });
+
 ```
 
 <!-- Benchmark dimensions -->
@@ -282,6 +289,16 @@ addCurve.classList.add("add-curve");
 
 ```
 
+<!-- Plot simplification -->
+```js
+const hideCiInput = Inputs.toggle({label: "Hide confidence intervals", value: false});
+const hideCi = Generators.input(hideCiInput);
+
+const hideRandomInput = Inputs.toggle({label: "Hide random forecast reference line", value: false});
+const hideRandom = Generators.input(hideRandomInput);
+
+```
+
 <!-- Legend entries and subtitle -->
 ```js
 const varying = DATA_DIMS.filter(
@@ -361,6 +378,29 @@ const curveMarks = (curve) => {
   ];
 };
 
+const ciMarks = (curve) => {
+  if (hideCi) return [];
+  const data  = curveData(curve);
+  return [
+    Plot.ruleY(data, {
+      y: (d) => d[`${curve.observations}_hit_rate`] * 100,
+      x1: (d) => d.penalty_lower * 100,
+      x2: (d) => d.penalty_upper * 100,
+      stroke: curve.color,
+      strokeWidth: 1,
+      strokeLinecap: "round",
+    }),
+    Plot.ruleX(data, {
+      x: (d) => d.penalty * 100,
+      y1: (d) => d[`${curve.observations}_hit_rate_lower`] * 100,
+      y2: (d) => d[`${curve.observations}_hit_rate_upper`] * 100,
+      stroke: curve.color,
+      strokeWidth: 1,
+      strokeLinecap: "round"
+    })
+  ];
+}
+
 const legendMarks = (entry, i) => {
   const y = 98 - 4 * i;
   return [
@@ -381,23 +421,31 @@ const legendMarks = (entry, i) => {
   ];
 };
 
+const randomMarks = () => {
+  if (hideRandom) return [];
+  return [
+    Plot.line(
+      [
+        [0, 0],
+        [xmax, xmax],
+      ],
+      { stroke: "#939598", strokeDasharray: "4 3", strokeWidth: 1 },
+    ),
+    Plot.text([[1.5, 5.5]], {
+      text: ["Random forecast"],
+      fill: "#939598",
+      fontSize: 13,
+      rotate: -screenAngleDeg,
+      textAnchor: "start",
+    }),
+  ];
+}
+
 
 const marks = [
-  Plot.line(
-    [
-      [0, 0],
-      [xmax, xmax],
-    ],
-    { stroke: "#939598", strokeDasharray: "4 3", strokeWidth: 1 },
-  ),
-  Plot.text([[1.5, 5.5]], {
-    text: ["Random forecast"],
-    fill: "#939598",
-    fontSize: 13,
-    rotate: -screenAngleDeg,
-    textAnchor: "start",
-  }),
+  ...randomMarks(),
   ...curves.map(curveMarks),
+  ...curves.map(ciMarks),
   ...legendEntries.map(legendMarks),
 ];
 
@@ -429,6 +477,11 @@ const chart = Plot.plot({
 <div class="card">
   ${curveControls}
   ${addCurve}
+</div>
+
+<div class="card extras">
+  ${hideCiInput}
+  ${hideRandomInput}
 </div>
 
 <div class="card">

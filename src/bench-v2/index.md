@@ -9,6 +9,25 @@ title: ContrailBench v1
   body {
     max-width: 780px;
   }
+  
+  /* Share button */
+  .share {
+    position: absolute;
+    right: 0;
+    top: 0;
+
+    form {
+      width: unset;
+    }
+    svg {
+      margin-bottom: -3px;
+    }
+    /* "Copied!" text */
+    .observablehq-pre-copied::before {
+      padding: 0px 8px;
+    }
+  }
+
   /* On mobile, remove the 2rem margin. This will look bad on dash.contrails.org, but
      good everywhere else */
   @media (max-width: 640px) {
@@ -178,6 +197,27 @@ const OPACITY = new Map([
 
 ```
 
+<!-- Configuration from URL params -->
+```js
+const decode = (curve) => {
+    const parts = curve.split(",");
+    return {
+      region: parts[0],
+      season: parts[1],
+      forecast: parts[2],
+      lead: parts[3],
+      observations: parts[4],
+      color: parts[5],
+      stroke: parts[6],
+      opacity: parts[7],
+    }
+}
+
+const urlParams = new URLSearchParams(location.search);
+const curveParams = urlParams.getAll("curve").map(decode);
+
+```
+
 <!-- Available combinations of benchmarks -->
 ```js
 const benchId = (r) => [r.region, r.season, r.forecast, r.observations].join("-");
@@ -193,7 +233,7 @@ const available = new Set(
 
 <!-- Line control UI -->
 ```js
-const curveControlFactory = () => {
+const curveControlFactory = (init) => {
 
     const removeSelf = () => {
       const container = form.parentElement;
@@ -201,15 +241,20 @@ const curveControlFactory = () => {
       container?.dispatchEvent(new Event("input", { bubbles: true }));
     };
 
+    const initValue = (map, value) => {
+      const values = [...map.values()];
+      return values.includes(value) ? value : values[0];
+    };
+
     const inputs = {
-        region: Inputs.select(REGIONS),
-        season: Inputs.select(SEASONS),
-        forecast: Inputs.select(FORECASTS),
-        lead: Inputs.select(LEADS),
-        observations: Inputs.select(OBSERVATIONS),
-        color: Inputs.select(COLOR),
-        stroke: Inputs.select(STROKE),
-        opacity: Inputs.select(OPACITY),
+        region: Inputs.select(REGIONS, { value: initValue(REGIONS, init?.region) }),
+        season: Inputs.select(SEASONS, { value: initValue(SEASONS, init?.season) }),
+        forecast: Inputs.select(FORECASTS, { value: initValue(FORECASTS, init?.forecast) }),
+        lead: Inputs.select(LEADS, { value: initValue(LEADS, init?.lead) }),
+        observations: Inputs.select(OBSERVATIONS, { value: initValue(OBSERVATIONS, init?.observations) }),
+        color: Inputs.select(COLOR, { value: initValue(COLOR, init?.color) }),
+        stroke: Inputs.select(STROKE, { value: initValue(STROKE, init?.stroke) }),
+        opacity: Inputs.select(OPACITY, { value: initValue(OPACITY, init?.opacity) }),
         remove: Inputs.button("×", { reduce: removeSelf }),
     }
 
@@ -299,11 +344,11 @@ Object.defineProperty(curveControls, "value", {
   get: () => Array.from(curveControls.children, (el) => el.value),
 });
 
-const addCurveControls = () => {
-  curveControls.append(curveControlFactory());
+const addCurveControls = (init) => {
+  curveControls.append(curveControlFactory(init));
   curveControls.dispatchEvent(new Event("input", { bubbles: true }));
 };
-addCurveControls();
+curveParams.length > 0 ? curveParams.map(addCurveControls) : addCurveControls()
 
 const curves = Generators.input(curveControls);
 const addCurve = Inputs.button("+ Add benchmark", { reduce: addCurveControls });
@@ -325,13 +370,25 @@ const pcrRate = (
 
 <!-- Plot simplification -->
 ```js
-const hideCiInput = Inputs.toggle({label: "Hide confidence intervals", value: false});
+const initToggle = (key) => urlParams.has(key) ? urlParams.get(key) == "false" : false;
+
+const hideCiInput = Inputs.toggle({
+  label: "Hide confidence intervals",
+  value: initToggle("ci")
+});
 const hideCi = Generators.input(hideCiInput);
 
-const hideRandomInput = Inputs.toggle({label: "Hide random forecast reference line", value: false});
+const hideRandomInput = Inputs.toggle({
+  label: "Hide random forecast reference line",
+  value: initToggle("random")
+});
 const hideRandom = Generators.input(hideRandomInput);
 
-const hidePcrRateInput = Inputs.toggle({label: "Hide IAGOS PCR rate", value: false, disabled: pcrRate == null});
+const hidePcrRateInput = Inputs.toggle({
+  label: "Hide IAGOS PCR rate",
+  value: initToggle("pcr"),
+  disabled: pcrRate == null
+});
 const hidePcrRate = Generators.input(hidePcrRateInput);
 
 ```
@@ -544,9 +601,71 @@ const chart = Plot.plot({
 });
 ```
 
+<!-- Share -->
+```js
+const encode = (curve) => [
+  curve.region,
+  curve.season,
+  curve.forecast,
+  curve.lead ?? "",
+  curve.observations,
+  curve.color,
+  curve.stroke,
+  curve.opacity,
+].join(",")
+
+const currentScenario = [
+  ...curves.map((curve) => ["curve", encode(curve)]),
+  ["ci", !hideCi],
+  ["random", !hideRandom],
+  ["pcr", !hidePcrRate]
+];
+
+```
+
+```js
+const showCopied = () => {
+  const button = document.getElementById("sharecontainer").querySelector('button');
+
+  // hack to steal the "Copied" text and animation from the <pre> code blocks
+  button.classList.add("observablehq-pre-copied");
+  button.addEventListener("animationend", () => button.classList.remove("observablehq-pre-copied"), { once: true });
+}
+
+const shareScenario = async () => {
+  const baseUrl = location.origin + location.pathname;
+  const params = new URLSearchParams(currentScenario);
+  const paramString = params.toString();
+  const shareUrl = `${baseUrl}?${paramString}`
+
+  try {
+    await navigator.share({
+      title: "ContrailBench v2",
+      url: shareUrl
+    })
+  } catch (e) {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      showCopied()
+      // alert("Copied scenario URL to clipboard")
+    } catch (error) {
+      console.error(error)
+    }
+  }
+}
+
+const shareButtonText =html`Share
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+      <path d="M 21 5 A 3 3 0 1 1 15 5 A 3 3 0 1 1 21 5 M 9 12 A 3 3 0 1 1 3 12 A 3 3 0 1 1 9 12 M 21 19 A 3 3 0 1 1 15 19 A 3 3 0 1 1 21 19 M 8.5 10.5 L 15.5 6.5 M 8.5 13.5 L 15.5 17.5" stroke-width="2"/>
+    </svg>`
+const shareButton = Inputs.button(shareButtonText, {value: null, reduce: shareScenario});
+```
+
 # ContrailBench
 
 ### `v2`
+
+<div id="sharecontainer" class="share">${shareButton}</div>
 
 <div class="card">
   ${curveControls}

@@ -63,9 +63,30 @@ title: ContrailBench v1
     cursor: pointer;
   }
 
+  .extras {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem;
+  }
+
+  .extras > form {
+    width: auto;
+    flex: 0 0 auto;
+    margin: 0;
+    min-height: 0;
+  }
+
   .extras form > label {
     width: auto;
     white-space: nowrap;
+    margin-right: 0.2rem;
+    align-self: center;
+    padding: 0;
+  }
+
+  .extras form input[type="checkbox"] {
+    margin-left: 0;
   }
 
 </style>
@@ -78,6 +99,7 @@ import "../@components/observer.js";
 <!-- Benchmark data -->
 ```js
 const allData = await FileAttachment("benchmarks.csv").csv({ typed: true });
+const allPcrRates = await FileAttachment("iagos_pcr_rate.csv").csv({ typed: true });
 
 ```
 
@@ -289,6 +311,18 @@ addCurve.classList.add("add-curve");
 
 ```
 
+<!-- IAGOS PCR rate selection -->
+```js
+const rateId = (r) => [r.region, r.season].join("-");
+const unique = [...new Set(curves.map(rateId))];
+const pcrRate = (
+  unique.length != 1 ? 
+  null : 
+  allPcrRates.filter((d) => rateId(d) === unique[0])
+);
+
+```
+
 <!-- Plot simplification -->
 ```js
 const hideCiInput = Inputs.toggle({label: "Hide confidence intervals", value: false});
@@ -296,6 +330,9 @@ const hideCi = Generators.input(hideCiInput);
 
 const hideRandomInput = Inputs.toggle({label: "Hide random forecast reference line", value: false});
 const hideRandom = Generators.input(hideRandomInput);
+
+const hidePcrRateInput = Inputs.toggle({label: "Hide IAGOS PCR rate", value: false, disabled: pcrRate == null});
+const hidePcrRate = Generators.input(hidePcrRateInput);
 
 ```
 
@@ -441,9 +478,46 @@ const randomMarks = () => {
   ];
 }
 
+const rateMarks = () => {
+  if (hidePcrRate || pcrRate == null) return [];
+  const marks = [
+    Plot.ruleX(pcrRate, {
+      x: (d) => d.pcr_rate * 100,
+      y1: 0,
+      y2: 100,
+      stroke: "#939598",
+      strokeDasharray: "4 3",
+      strokeWidth: 1,
+    }),
+    Plot.text(pcrRate, {
+      x: (d) => (hideCi ? d.pcr_rate : d.pcr_rate_upper) * 100 + 0.3,
+      y: 3.5,
+      text: (d) => ["IAGOS PCR rate"],
+      fill: "#939598",
+      fontSize: 13,
+      textAnchor: "start",
+    }),
+  ];
+  
+  if (hideCi) return marks;
+  
+  return [
+    Plot.rect(pcrRate, {
+      x1: (d) => d.pcr_rate_lower * 100,
+      x2: (d) => d.pcr_rate_upper * 100,
+      y1: 0,
+      y2: 100,
+      fill: "#939598",
+      opacity: 0.2,
+    }),
+    ...marks
+  ];
+}
+
 
 const marks = [
   ...randomMarks(),
+  ...rateMarks(),
   ...curves.map(curveMarks),
   ...curves.map(ciMarks),
   ...legendEntries.map(legendMarks),
@@ -482,6 +556,7 @@ const chart = Plot.plot({
 <div class="card extras">
   ${hideCiInput}
   ${hideRandomInput}
+  ${hidePcrRateInput}
 </div>
 
 <div class="card">

@@ -1,5 +1,5 @@
 ---
-title: ContrailBench v1
+title: ContrailBench v2
 ---
 
 <!-- ─── Styles ─────────────────────────────────────────────────────────────── -->
@@ -135,9 +135,9 @@ const OBSERVATIONS = new Map([
   ["IAGOS", "iagos"],
   ["GRUAN", "gruan"],
   ["ContrailWatch", "contrailwatch"],
-  ["Imperial", "imperial_medium"],
+  ["Imperial (nominal)", "imperial_medium"],
   ["Imperial (strict)", "imperial_high"],
-  ["Imperial (relaxed)", "imperial_low"],
+  ["Imperial (tolerant)", "imperial_low"],
 ]);
 const SEASONS = new Map([
   ["Annual", "annual"],
@@ -221,13 +221,22 @@ const curveParams = urlParams.getAll("curve").map(decode);
 <!-- Available combinations of benchmarks -->
 ```js
 const benchId = (r) => [r.region, r.season, r.forecast, r.observations].join("-");
+const uncertain = (d, o) => (
+    d[`${o}_hit_rate_lower`] == null ||
+    d[`${o}_hit_rate_upper`] == null ||
+    d[`${o}_hit_rate_upper`] - d[`${o}_hit_rate_lower`] >= 0.5
+);
+const omit = (d, o) => o.startsWith("imperial") && d.region == "north_atlantic";
 const available = new Set(
   allData.flatMap((d) =>
     [...OBSERVATIONS.values()]
       .filter((o) => d[`${o}_hit_rate`] != null)
+      .filter((o) => !uncertain(d, o))
+      .filter((o) => !omit(d, o))
       .map((o) => benchId({ ...d, observations: o }))
   )
 );
+console.log(available);
 
 ```
 
@@ -243,7 +252,8 @@ const curveControlFactory = (init) => {
 
     const initValue = (map, value) => {
       const values = [...map.values()];
-      return values.includes(value) ? value : values[0];
+      const key = (v) => String(v ?? "");
+      return values.find((v) => key(v) === key(value)) ?? values[0];
     };
 
     const inputs = {
@@ -483,6 +493,7 @@ const ciMarks = (curve) => {
       stroke: curve.color,
       strokeWidth: 1,
       strokeLinecap: "round",
+      strokeOpacity: curve.opacity,
     }),
     Plot.ruleX(data, {
       x: (d) => d.penalty * 100,
@@ -490,7 +501,8 @@ const ciMarks = (curve) => {
       y2: (d) => d[`${curve.observations}_hit_rate_upper`] * 100,
       stroke: curve.color,
       strokeWidth: 1,
-      strokeLinecap: "round"
+      strokeLinecap: "round",
+      strokeOpacity: curve.opacity,
     })
   ];
 }
@@ -623,6 +635,7 @@ const currentScenario = [
 
 ```
 
+<!-- Sharing -->
 ```js
 const showCopied = () => {
   const button = document.getElementById("sharecontainer").querySelector('button');
@@ -661,11 +674,59 @@ const shareButtonText =html`Share
 const shareButton = Inputs.button(shareButtonText, {value: null, reduce: shareScenario});
 ```
 
+<!-- Quick links -->
+```js
+const preset = (d) => ({
+  region: "global",
+  season: "annual",
+  forecast: "contrails-org",
+  lead: 0,
+  observations: "iagos",
+  color: "#161a26",
+  stroke: "none",
+  opacity: 1,
+  ...d
+});
+
+const quickLink = (label, curves) => {
+  const params = new URLSearchParams([
+    ...curves.map((curve) => ["curve", encode(curve)]),
+    ["ci", true], ["random", true], ["pcr", true],
+  ]);
+  return html`<a href=${`${location.pathname}?${params}`}>${label}</a>`;
+}
+
+const quickLinks = html`${quickLink("Observations", [
+  preset({observations: "iagos", color: COLOR.get("Black")}),
+  preset({observations: "gruan", color: COLOR.get("Blue")}),
+  preset({observations: "contrailwatch", color: COLOR.get("Orange")}),
+  preset({observations: "imperial_medium", color: COLOR.get("Navy")}),
+])}<br>
+${quickLink("Forecasts", [
+  preset({forecast: "contrails-org", stroke: STROKE.get("Solid")}),
+  preset({forecast: "google", stroke: STROKE.get("Dashed")}),
+  preset({forecast: "ukmo", stroke: STROKE.get("Dotted")}),
+  preset({forecast: "gfs", stroke: STROKE.get("Solid"), opacity: 0.4}),
+])}<br>
+${quickLink("Lead times", [
+  preset({lead: 0, opacity: 1}),
+  preset({lead: 12, opacity: 0.8}),
+  preset({lead: 24, opacity: 0.6}),
+  preset({lead: 36, opacity: 0.4}),
+  preset({forecast: "era5", lead: null, color: COLOR.get("Blue")}),
+])}`;
+
+```
+
 # ContrailBench
 
 ### `v2`
 
 <div id="sharecontainer" class="share">${shareButton}</div>
+
+<div class="card">
+  ${quickLinks}
+</div>
 
 <div class="card">
   ${curveControls}

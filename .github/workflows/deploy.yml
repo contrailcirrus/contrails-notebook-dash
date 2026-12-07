@@ -30,6 +30,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+      - name: Sleep  # https://github.com/actions/deploy-pages/issues/451
+        run: sleep 30
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5

@@ -36,21 +36,31 @@ title: ContrailBench v2
     }
   }
 
-  .curve-control {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.2rem;
+  .curve-table {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+
+  .curve-table th,
+  .curve-table td {
+    padding: 0.2rem 0.6rem 0.2rem 0;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .curve-table td.curve-style-cell {
+    padding-right: 0;
   }
 
   .curve-style {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 0.2rem;
-    margin-left: auto;
   }
 
-  .curve-control > form,
+  .curve-control td > form,
   .curve-style > form {
     width: auto;
     flex: 0 0 auto;
@@ -82,30 +92,28 @@ title: ContrailBench v2
     cursor: pointer;
   }
 
-  .extras {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.2rem;
-  }
-
-  .extras > form {
+  form.hide-toggle {
     width: auto;
-    flex: 0 0 auto;
-    margin: 0;
+    flex-wrap: nowrap;
+    align-items: center;
+    margin: 0.2rem 0;
     min-height: 0;
   }
 
-  .extras form > label {
+  form.hide-toggle > label {
+    order: 2;
     width: auto;
     white-space: nowrap;
-    margin-right: 0.2rem;
-    align-self: center;
+    margin: 0;
     padding: 0;
+    align-self: center;
+    cursor: pointer;
   }
 
-  .extras form input[type="checkbox"] {
-    margin-left: 0;
+  form.hide-toggle > input[type="checkbox"] {
+    order: 1;
+    flex: 0 0 auto;
+    margin: 0 0.35rem 0 0;
   }
 
 </style>
@@ -277,7 +285,14 @@ const curveControlFactory = (init) => {
     }
 
     const form = Inputs.form(inputs, { template: (inputs) => {
-        return html`<div class="curve-control">${inputs.forecast}${inputs.lead}·${inputs.observations}·${inputs.season}·${inputs.region}<div class="curve-style">${inputs.color}·${inputs.stroke}·${inputs.opacity}${inputs.remove}</div></div>`
+        return html`<tr class="curve-control">
+          <td>${inputs.forecast}</td>
+          <td>${inputs.lead}</td>
+          <td>${inputs.observations}</td>
+          <td>${inputs.region}</td>
+          <td>${inputs.season}</td>
+          <td class="curve-style-cell"><div class="curve-style">${inputs.color}·${inputs.stroke}·${inputs.opacity}${inputs.remove}</div></td>
+        </tr>`
     }});
 
     // Restrict available benchmarks
@@ -348,14 +363,26 @@ const curveControlFactory = (init) => {
 ```
 <!-- Curve addition and removal -->
 ```js
-const curveControls = document.createElement("div");
-curveControls.classList.add("curve-list");
+const curveRows = html`<tbody>`;
+const curveControls = html`<table class="curve-table">
+  <thead>
+    <tr>
+      <th>Forecast</th>
+      <th>Lead</th>
+      <th>Observations</th>
+      <th>Region</th>
+      <th>Season</th>
+      <th></th>
+    </tr>
+  </thead>
+  ${curveRows}
+</table>`;
 Object.defineProperty(curveControls, "value", {
-  get: () => Array.from(curveControls.children, (el) => el.value),
+  get: () => Array.from(curveRows.children, (el) => el.value),
 });
 
 const addCurveControls = (init) => {
-  curveControls.append(curveControlFactory(init));
+  curveRows.append(curveControlFactory(init));
   curveControls.dispatchEvent(new Event("input", { bubbles: true }));
 };
 curveParams.length > 0 ? curveParams.map(addCurveControls) : addCurveControls()
@@ -386,12 +413,14 @@ const hideCiInput = Inputs.toggle({
   label: "Hide confidence intervals",
   value: initToggle("ci")
 });
+hideCiInput.classList.add("hide-toggle")
 const hideCi = Generators.input(hideCiInput);
 
 const hideRandomInput = Inputs.toggle({
   label: "Hide random forecast reference line",
   value: initToggle("random")
 });
+hideRandomInput.classList.add("hide-toggle")
 const hideRandom = Generators.input(hideRandomInput);
 
 const hidePcrRateInput = Inputs.toggle({
@@ -399,6 +428,7 @@ const hidePcrRateInput = Inputs.toggle({
   value: initToggle("pcr"),
   disabled: pcrRate == null
 });
+hidePcrRateInput.classList.add("hide-toggle")
 const hidePcrRate = Generators.input(hidePcrRateInput);
 
 ```
@@ -725,15 +755,14 @@ ${quickLink("Lead times", [
 <div id="sharecontainer" class="share">${shareButton}</div>
 
 <div class="card">
-  ${quickLinks}
+<h2>Quick links</h2>
+${quickLinks}
 </div>
 
 <div class="card">
+  <h2>Customize</h2>
   ${curveControls}
   ${addCurve}
-</div>
-
-<div class="card extras">
   ${hideCiInput}
   ${hideRandomInput}
   ${hidePcrRateInput}

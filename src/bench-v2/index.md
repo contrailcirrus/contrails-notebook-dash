@@ -271,7 +271,6 @@ const available = new Set(
       .map((o) => benchId({ ...d, observations: o }))
   )
 );
-console.log(available);
 
 ```
 
@@ -414,7 +413,9 @@ const addCurveControls = (init) => {
   curveRows.append(curveControlFactory(init));
   curveControls.dispatchEvent(new Event("input", { bubbles: true }));
 };
-curveParams.length > 0 ? curveParams.map(addCurveControls) : addCurveControls()
+
+const validCurveParams = curveParams.filter((c) => available.has(benchId(c)));
+validCurveParams.length > 0 ? validCurveParams.map(addCurveControls) : addCurveControls()
 
 const curves = Generators.input(curveControls);
 const addCurve = Inputs.button("+ Add benchmark", { reduce: addCurveControls });
@@ -454,11 +455,15 @@ const hideRandom = Generators.input(hideRandomInput);
 
 const hidePcrRateInput = Inputs.toggle({
   label: "Hide IAGOS PCR rate",
-  value: initToggle("pcr"),
-  disabled: pcrRate == null
+  value: initToggle("pcr")
 });
 hidePcrRateInput.classList.add("hide-toggle")
 const hidePcrRate = Generators.input(hidePcrRateInput);
+
+```
+
+```js
+hidePcrRateInput.querySelector("input").disabled = pcrRate == null;
 
 ```
 

@@ -49,8 +49,35 @@ title: ContrailBench v2
     white-space: nowrap;
   }
 
-  .curve-table td.curve-style-cell {
+  .curve-table td.curve-style-cell,
+  .curve-table th.curve-style-cell {
     padding-right: 0;
+  }
+
+  .curve-table th.curve-style-cell {
+    text-align: right;
+  }
+
+  .curve-table td.curve-remove-cell,
+  .curve-table th.curve-remove-cell {
+    width: 1%;
+    padding-left: 0.6rem;
+    padding-right: 0;
+  }
+
+  .curve-control td.curve-remove-cell > form {
+    justify-content: flex-end;
+  }
+
+  .curve-control td.curve-remove-cell button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1em;
+    height: 1em;
+    line-height: 1;
+    border: 1px solid var(--theme-foreground-faint);
+    border-radius: 3px;
   }
 
   .curve-style {
@@ -291,7 +318,8 @@ const curveControlFactory = (init) => {
           <td>${inputs.observations}</td>
           <td>${inputs.region}</td>
           <td>${inputs.season}</td>
-          <td class="curve-style-cell"><div class="curve-style">${inputs.color}·${inputs.stroke}·${inputs.opacity}${inputs.remove}</div></td>
+          <td class="curve-style-cell"><div class="curve-style">${inputs.color}·${inputs.stroke}·${inputs.opacity}</div></td>
+          <td class="curve-remove-cell">${inputs.remove}</td>
         </tr>`
     }});
 
@@ -372,7 +400,8 @@ const curveControls = html`<table class="curve-table">
       <th>Observations</th>
       <th>Region</th>
       <th>Season</th>
-      <th></th>
+      <th class="curve-style-cell">Format</th>
+      <th class="curve-remove-cell"></th>
     </tr>
   </thead>
   ${curveRows}
@@ -755,14 +784,23 @@ ${quickLink("Lead times", [
 <div id="sharecontainer" class="share">${shareButton}</div>
 
 <div class="card">
-<h2>Quick links</h2>
+<h2>Examples</h2>
+Select a predefined combination of benchmarks</br>
+
 ${quickLinks}
 </div>
 
 <div class="card">
-  <h2>Customize</h2>
+  <h2>Inputs</h2>
+  Select a custom combination of benchmarks
+
   ${curveControls}
   ${addCurve}
+</div>
+
+<div class="card">
+  <h2>Options</h2>
+
   ${hideCiInput}
   ${hideRandomInput}
   ${hidePcrRateInput}

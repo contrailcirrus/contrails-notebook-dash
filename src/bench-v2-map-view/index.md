@@ -3,6 +3,10 @@ title: ContrailBench v2 (map view)
 ---
 
 <style>
+body { max-width: 1000px; }
+p, table, figure, form, h1, h2, h3 { max-width: 100% !important; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0.5rem 0; font: 13px var(--sans-serif); }
+.legend i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; border-radius: 2px; vertical-align: -1px; }
 #map { position: relative; height: 500px; border-radius: 8px; overflow: hidden; background: #eaf1f6; }
 </style>
 
@@ -14,16 +18,25 @@ import "../@components/observer.js";
 
 ```js
 import "npm:deck.gl@9.3.3/dist.min.js";
-const {DeckGL, MapView, GeoJsonLayer, TextLayer} = globalThis.deck;
+const {DeckGL, MapView, WebMercatorViewport, FlyToInterpolator} = globalThis.deck;
+const {GeoJsonLayer, BitmapLayer, TextLayer, COORDINATE_SYSTEM} = globalThis.deck;
 ```
 
 ```js
 const land = FileAttachment("../@static/ne_110m_land.geojson").href;
 const {regions} = await FileAttachment("data/regions.json").json();
+const coverage = await FileAttachment("data/coverage.csv").csv({typed: true});
+const locationFiles = {
+  iagos: FileAttachment("data/locations/iagos.parquet"),
+  gruan: FileAttachment("data/locations/gruan.parquet"),
+  contrailwatch: FileAttachment("data/locations/contrailwatch.parquet"),
+  imperial_medium: FileAttachment("data/locations/imperial_medium.parquet"),
+  imperial_high: FileAttachment("data/locations/imperial_high.parquet"),
+  imperial_low: FileAttachment("data/locations/imperial_low.parquet"),
+};
 ```
 
 ```js
-// bounds are [west, east, south, north]
 const regionShapes = regions.map(({key, name, bounds: [w, e, s, n]}) => ({
   type: "Feature",
   properties: {key, name},
@@ -32,40 +45,163 @@ const regionShapes = regions.map(({key, name, bounds: [w, e, s, n]}) => ({
 ```
 
 ```js
-// deck.gl draws text to a canvas, so the font has to load first
-await document.fonts.load("13px Aeonik");
+const region = Mutable("global");
+const setRegion = (key) => (region.value = key);
 ```
 
 ```js
+const HOME = {longitude: -50, latitude: 40, zoom: 1.6};
+const ZOOM_LIMITS = {minZoom: 0, maxZoom: 6};
+
 const deckInstance = new DeckGL({
   container: document.getElementById("map"),
   style: {position: "relative"},
   views: new MapView({repeat: true}),
-  initialViewState: {longitude: -50, latitude: 40, zoom: 1.2, minZoom: 0, maxZoom: 6},
+  viewState: {...HOME, ...ZOOM_LIMITS},
+  onViewStateChange: ({viewState}) => deckInstance.setProps({viewState}),
   controller: {scrollZoom: true, dragRotate: false, touchRotate: false},
+  getCursor: ({isDragging, isHovering}) => (isDragging ? "grabbing" : isHovering ? "pointer" : "grab"),
+  onClick: ({object}) => setRegion(object?.properties.key ?? "global"),
+});
+
+invalidation.then(() => deckInstance.finalize());
+```
+
+```js
+const CLASSES = ["1–9", "10–99", "100–999", "1,000+"];
+const COLORS = ["#ffc999", "#f98a33", "#c24e00", "#5c1f00"];
+const color = d3.scaleThreshold([10, 100, 1000], COLORS);
+```
+
+```js
+const table = await locationFiles[source].parquet();
+const [lons, lats, counts] = ["longitude", "latitude", "observations"].map((name) => table.getChild(name).toArray());
+```
+
+```js
+const selected = regions.find((r) => r.key === region);
+const [west, east, south, north] = selected?.bounds ?? [-180, 180, -90, 90];
+```
+
+```js
+// zoom to the selected box, or back out
+const {clientWidth: mapWidth, clientHeight: mapHeight} = document.getElementById("map");
+const {longitude, latitude, zoom} = selected
+  ? new WebMercatorViewport({width: mapWidth, height: mapHeight})
+      .fitBounds([[west, south], [east, north]], {padding: 40})
+  : HOME;
+
+deckInstance.setProps({
+  viewState: {
+    longitude,
+    latitude,
+    zoom,
+    ...ZOOM_LIMITS,
+    transitionDuration: 1000,
+    transitionInterpolator: new FlyToInterpolator(),
+  },
+});
+```
+
+```js
+const step = selected ? 0.25 : 1;
+
+const width = 360 / step;
+const height = 170 / step + 1;
+
+function paint() {
+  const totals = new Int32Array(width * height);
+  for (let i = 0; i < counts.length; ++i) {
+    const [x, y] = [lons[i], lats[i]];
+    if (x < west || x > east || y < south || y > north || Math.abs(y) > 85) continue;
+    const row = Math.round((85 - y) / step);
+    const column = Math.round((x + 180) / step) % width;
+    totals[row * width + column] += counts[i]; // summed over seasons
+  }
+  const image = new ImageData(width, height);
+  totals.forEach((total, i) => {
+    if (!total) return;
+    const {r, g, b} = d3.rgb(color(total));
+    image.data.set([r, g, b, 255], i * 4);
+  });
+  return image;
+}
+
+const image = paint();
+```
+
+```js
+// deck.gl draws text to a canvas, so the font has to load first
+await document.fonts.load("13px Aeonik");
+
+deckInstance.setProps({
   layers: [
     new GeoJsonLayer({id: "land", data: land, stroked: false, getFillColor: [214, 214, 208]}),
+    new BitmapLayer({
+      id: "observations",
+      image,
+      bounds: [-180 - step / 2, -85 - step / 2, 180 - step / 2, 85 + step / 2],
+      _imageCoordinateSystem: COORDINATE_SYSTEM.LNGLAT,
+      textureParameters: {minFilter: "nearest", magFilter: "nearest"},
+    }),
     new GeoJsonLayer({
       id: "regions",
       data: regionShapes,
-      getFillColor: [16, 147, 255, 40],
+      pickable: true,
+      autoHighlight: !selected,
+      highlightColor: [16, 147, 255, 30],
+      getFillColor: [16, 147, 255, 1],
       getLineColor: [16, 147, 255],
-      getLineWidth: 1.5,
+      getLineWidth: (d) => (d.properties.key === region ? 3 : 1.5),
       lineWidthUnits: "pixels",
+      updateTriggers: {getLineWidth: region},
     }),
     new TextLayer({
       id: "region-names",
       data: regions,
       getText: (d) => d.name,
-      getPosition: ({bounds: [w, e, s, n]}) => [(w + e) / 2, (s + n) / 2],
+      // above each box, so names don't cover the data
+      getPosition: ({bounds: [w, e, s, n]}) => [(w + e) / 2, n],
+      getAlignmentBaseline: "bottom",
+      getPixelOffset: [0, -3],
       getSize: 13,
       getColor: [22, 26, 38],
       fontFamily: "Aeonik",
     }),
   ],
 });
+```
 
-invalidation.then(() => deckInstance.finalize());
+```js
+const regionName = selected?.name ?? "Global";
+```
+
+```js
+const SOURCES = new Map([
+  ["iagos", "IAGOS"],
+  ["gruan", "GRUAN"],
+  ["contrailwatch", "ContrailWatch"],
+  ["imperial_medium", "Imperial (nominal)"],
+  ["imperial_high", "Imperial (strict)"],
+  ["imperial_low", "Imperial (tolerant)"],
+]);
+
+const [first, last] = d3.extent(coverage, (d) => d.date);
+const formatDate = d3.utcFormat("%-d %B %Y");
+const period = +first === +last
+  ? `Data for ${formatDate(first)} only.`
+  : `Daily average, ${formatDate(first)} to ${formatDate(last)}.`;
+```
+
+```js
+const stats = Array.from(SOURCES, ([key, name]) => {
+  const days = coverage.filter((d) => d.region === region && d.source === key);
+  return {
+    source: name,
+    all: d3.mean(days, (d) => d.sampled_cells),
+    contrail: d3.mean(days, (d) => d.contrail_cells),
+  };
+});
 ```
 
 # ContrailBench
@@ -74,4 +210,32 @@ invalidation.then(() => deckInstance.finalize());
 
 How much observational data is behind the ContrailBench v2 scores.
 
+```js
+const source = view(Inputs.radio([...SOURCES.keys()], {format: (key) => SOURCES.get(key), value: "iagos"}));
+```
+
 <div id="map"></div>
+
+```js
+const kind = ["iagos", "gruan"].includes(source) ? "All observations" : "Contrail observations";
+display(html`<div class="legend">
+  <span>${kind} in each ${step}° square:</span>
+  ${CLASSES.map((label, i) => html`<span><i style="background: ${COLORS[i]}"></i>${label}</span>`)}
+</div>`);
+```
+
+<h2 style="margin-top: 1rem;">${regionName}</h2>
+
+${period}
+
+```js
+display(Inputs.table(stats, {
+  header: {source: "Source", all: "All observations / day", contrail: "With contrail / day"},
+  format: {all: d3.format(",.1~f"), contrail: d3.format(",.1~f")},
+  select: false,
+}));
+```
+
+<div class="small">
+An observation is one grid cell (about 25 km), in one hour, at one flight level. The satellite sources (ContrailWatch, Imperial) only record where they saw a contrail.
+</div>

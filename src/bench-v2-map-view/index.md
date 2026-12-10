@@ -1,0 +1,329 @@
+---
+title: ContrailBench v2 (map view)
+---
+
+<style>
+body { max-width: 1000px; }
+p, table, figure, form, h1, h2, h3 { max-width: 100% !important; }
+form.segmented { width: auto; }
+form.segmented > div { display: flex; flex-wrap: wrap; gap: 4px; }
+form.segmented > div > label { position: relative; margin: 0; padding: 3px 10px; border: 1px solid var(--theme-foreground-faint); border-radius: 0.25rem; cursor: pointer; }
+form.segmented > div > label:has(:checked) { background: var(--color-exo-black); border-color: var(--color-exo-black); color: white; }
+form.segmented > div > label:has(:focus-visible) { outline: 2px solid var(--color-tropo-blue); outline-offset: 1px; }
+form.segmented input { position: absolute; opacity: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0.5rem 0; font: 13px var(--sans-serif); }
+.legend i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; border-radius: 2px; vertical-align: -1px; }
+#map { position: relative; height: 500px; border-radius: 8px; overflow: hidden; background: #eaf1f6; }
+tr:has(.current-source) { background: var(--color-gray-100); font-weight: 600; }
+</style>
+
+```js
+// Resize observer. Required to update parent `iframe` height dynamically.
+// See README for script tag required in post body.
+import "../@components/observer.js";
+```
+
+```js
+import "npm:deck.gl@9.3.3/dist.min.js";
+const {DeckGL, MapView, WebMercatorViewport, FlyToInterpolator} = globalThis.deck;
+const {GeoJsonLayer, BitmapLayer, TextLayer, COORDINATE_SYSTEM} = globalThis.deck;
+```
+
+```js
+const land = FileAttachment("../@static/ne_110m_land.geojson").href;
+const {regions} = await FileAttachment("data/regions.json").json();
+const coverage = await FileAttachment("data/coverage.csv").csv({typed: true});
+const pcrRates = await FileAttachment("../bench-v2/iagos_pcr_rate.csv").csv({typed: true});
+const locationFiles = {
+  iagos: FileAttachment("data/locations/iagos.parquet"),
+  gruan: FileAttachment("data/locations/gruan.parquet"),
+  contrailwatch: FileAttachment("data/locations/contrailwatch.parquet"),
+  imperial_medium: FileAttachment("data/locations/imperial_medium.parquet"),
+  imperial_high: FileAttachment("data/locations/imperial_high.parquet"),
+  imperial_low: FileAttachment("data/locations/imperial_low.parquet"),
+};
+```
+
+```js
+const regionShapes = regions.map(({key, name, bounds: [w, e, s, n]}) => ({
+  type: "Feature",
+  properties: {key, name},
+  geometry: {type: "Polygon", coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]]},
+}));
+```
+
+```js
+const region = Mutable("global");
+const setRegion = (key) => (region.value = key);
+```
+
+```js
+const HOME = {longitude: -50, latitude: 40, zoom: 1.6};
+const ZOOM_LIMITS = {minZoom: 0, maxZoom: 6};
+
+const deckInstance = new DeckGL({
+  container: document.getElementById("map"),
+  style: {position: "relative"},
+  views: new MapView({repeat: true}),
+  viewState: {...HOME, ...ZOOM_LIMITS},
+  onViewStateChange: ({viewState}) => deckInstance.setProps({viewState}),
+  controller: {scrollZoom: true, dragRotate: false, touchRotate: false},
+  getCursor: ({isDragging, isHovering}) => (isDragging ? "grabbing" : isHovering ? "pointer" : "grab"),
+  // object is either a box or its name tag
+  onClick: ({object}) => setRegion(object?.properties?.key ?? object?.key ?? "global"),
+});
+
+invalidation.then(() => deckInstance.finalize());
+```
+
+```js
+const COLORS = ["#ffc999", "#f98a33", "#c24e00", "#5c1f00"];
+```
+
+```js
+const table = await locationFiles[source].parquet();
+const [lons, lats, counts, seasons] = ["longitude", "latitude", "observations", "season"].map((name) => table.getChild(name).toArray());
+```
+
+```js
+const selected = regions.find((r) => r.key === region);
+const [west, east, south, north] = selected?.bounds ?? [-180, 180, -90, 90];
+```
+
+```js
+// zoom to the selected box, or back out
+const {clientWidth: mapWidth, clientHeight: mapHeight} = document.getElementById("map");
+const {longitude, latitude, zoom} = selected
+  ? new WebMercatorViewport({width: mapWidth, height: mapHeight})
+      .fitBounds([[west, south], [east, north]], {padding: 40})
+  : HOME;
+
+deckInstance.setProps({
+  viewState: {
+    longitude,
+    latitude,
+    zoom,
+    ...ZOOM_LIMITS,
+    transitionDuration: 1000,
+    transitionInterpolator: new FlyToInterpolator(),
+  },
+});
+```
+
+```js
+const step = selected ? 0.25 : 1;
+
+const width = 360 / step;
+const height = 170 / step + 1;
+
+function paint() {
+  const totals = new Int32Array(width * height);
+  for (let i = 0; i < counts.length; ++i) {
+    if (season !== "annual" && seasons[i] !== season) continue;
+    const [x, y] = [lons[i], lats[i]];
+    if (x < west || x > east || y < south || y > north || Math.abs(y) > 85) continue;
+    const row = Math.round((85 - y) / step);
+    const column = Math.round((x + 180) / step) % width;
+    totals[row * width + column] += counts[i];
+  }
+  const filled = totals.filter((total) => total > 0).sort();
+  const breaks = [];
+  for (const p of [0.4, 0.7, 0.9]) {
+    const value = Number((d3.quantileSorted(filled, p) ?? 0).toPrecision(1));
+    breaks.push(Math.max(value, (breaks.at(-1) ?? 1) + 1));
+  }
+  const color = d3.scaleThreshold(breaks, COLORS);
+
+  const image = new ImageData(width, height);
+  totals.forEach((total, i) => {
+    if (!total) return;
+    const {r, g, b} = d3.rgb(color(total));
+    image.data.set([r, g, b, 255], i * 4);
+  });
+  return {image, breaks: filled.length ? breaks : []};
+}
+
+const {image, breaks} = paint();
+```
+
+```js
+// deck.gl draws text to a canvas, so the font has to load first
+await document.fonts.load("13px Aeonik");
+
+deckInstance.setProps({
+  layers: [
+    new GeoJsonLayer({id: "land", data: land, stroked: false, getFillColor: [214, 214, 208]}),
+    new BitmapLayer({
+      id: "observations",
+      image,
+      bounds: [-180 - step / 2, -85 - step / 2, 180 - step / 2, 85 + step / 2],
+      _imageCoordinateSystem: COORDINATE_SYSTEM.LNGLAT,
+      textureParameters: {minFilter: "nearest", magFilter: "nearest"},
+    }),
+    new GeoJsonLayer({
+      id: "regions",
+      data: regionShapes,
+      pickable: true,
+      autoHighlight: !selected,
+      highlightColor: [16, 147, 255, 30],
+      getFillColor: [16, 147, 255, 1],
+      getLineColor: [16, 147, 255],
+      getLineWidth: (d) => (d.properties.key === region ? 3 : 1.5),
+      lineWidthUnits: "pixels",
+      updateTriggers: {getLineWidth: region},
+    }),
+    new TextLayer({
+      id: "region-names",
+      data: regions,
+      pickable: true,
+      getText: (d) => d.name,
+      getPosition: ({bounds: [w, e, s, n]}) => [(w + e) / 2, n],
+      getAlignmentBaseline: "bottom",
+      getPixelOffset: [0, -5],
+      getSize: 13,
+      fontFamily: "Aeonik",
+      getColor: (d) => (d.key === region ? [255, 255, 255] : [22, 26, 38]),
+      background: true,
+      backgroundPadding: [8, 4],
+      backgroundBorderRadius: 4,
+      getBackgroundColor: (d) => (d.key === region ? [22, 26, 38] : [255, 255, 255]),
+      getBorderColor: [16, 147, 255],
+      getBorderWidth: 1,
+      updateTriggers: {getColor: region, getBackgroundColor: region},
+    }),
+  ],
+});
+```
+
+```js
+const regionName = selected?.name ?? "Global";
+```
+
+```js
+const SOURCES = new Map([
+  ["iagos", "IAGOS"],
+  ["gruan", "GRUAN"],
+  ["contrailwatch", "ContrailWatch"],
+  ["imperial_medium", "Imperial (nominal)"],
+  ["imperial_high", "Imperial (strict)"],
+  ["imperial_low", "Imperial (tolerant)"],
+]);
+
+const SEASONS = new Map([
+  ["Annual", "annual"],
+  ["Spring", "spring"],
+  ["Summer", "summer"],
+  ["Autumn", "autumn"],
+  ["Winter", "winter"],
+]);
+const MONTHS = {spring: [3, 4, 5], summer: [6, 7, 8], autumn: [9, 10, 11], winter: [12, 1, 2]};
+```
+
+```js
+const seasonCoverage = season === "annual"
+  ? coverage
+  : coverage.filter((d) => MONTHS[season].includes(d.date.getUTCMonth() + 1));
+
+const dates = [...new Set(seasonCoverage.map((d) => d3.utcFormat("%-d %B %Y")(d.date)))];
+const period = dates.length === 0 ? "No data for this season yet."
+  : dates.length === 1 ? `Data for ${dates[0]} only.`
+  : `Totals and daily averages over ${dates.length} days in 2025.`;
+```
+
+```js
+const measuresPCR = (key) => key === "iagos" || key === "gruan";
+
+const stats = Array.from(SOURCES, ([key, name]) => {
+  const days = seasonCoverage.filter((d) => d.region === region && d.source === key);
+  const total = (column) => (days.some((d) => d[column] != null) ? d3.sum(days, (d) => d[column]) : undefined);
+  const all = total("sampled_cells");
+  return {
+    key,
+    source: name,
+    all,
+    allPerDay: d3.mean(days, (d) => d.sampled_cells),
+    flagged: total("flagged_cells"),
+    flaggedPerDay: d3.mean(days, (d) => d.flagged_cells),
+    pcrRate: key === "iagos" ? pcrRates.find((d) => d.region === region && d.season === season)?.pcr_rate
+      : key === "gruan" && all >= 100 ? d3.sum(days, (d) => d.pcr_amount) / d3.sum(days, (d) => d.sampled_amount)
+      : undefined,
+  };
+});
+```
+
+# ContrailBench
+
+### `v2 map view`
+
+How much observational data is behind the ContrailBench v2 scores.
+
+```js
+const segmented = (input) => (input.classList.add("segmented"), input);
+
+const season = view(segmented(Inputs.radio(SEASONS, {label: "Season", value: "annual"})));
+const source = view(segmented(Inputs.radio([...SOURCES.keys()], {label: "Source", format: (key) => SOURCES.get(key), value: "iagos"})));
+```
+
+<div id="map"></div>
+
+```js
+const kind = measuresPCR(source) ? "All observations" : "Contrail observations";
+const number = d3.format(",");
+const classes = breaks.length === 0 ? [] : [1, ...breaks].map((low, i) => {
+  if (i === breaks.length) return `${number(low)}+`;
+  const high = breaks[i] - 1;
+  return low === high ? number(low) : `${number(low)}–${number(high)}`;
+});
+display(html`<div class="legend">
+  <span>${classes.length ? `${kind} in each ${step}° square:` : "No observations here."}</span>
+  ${classes.map((label, i) => html`<span><i style="background: ${COLORS[i]}"></i>${label}</span>`)}
+</div>`);
+```
+
+<h2 style="margin-top: 1rem;">${regionName}</h2>
+
+${period}
+
+### PCR, measured by aircraft and balloons
+
+```js
+const sourceName = (name) => d3.create("span").classed("current-source", name === SOURCES.get(source)).text(name).node();
+
+display(Inputs.table(stats.filter((d) => measuresPCR(d.key)), {
+  columns: ["source", "all", "allPerDay", "flagged", "flaggedPerDay", "pcrRate"],
+  header: {
+    source: "Source",
+    all: "Observations",
+    allPerDay: "Per day",
+    flagged: "PCR",
+    flaggedPerDay: "Per day",
+    pcrRate: "PCR rate",
+  },
+  format: {
+    source: sourceName,
+    all: d3.format(","),
+    allPerDay: d3.format(",.1~f"),
+    flagged: d3.format(","),
+    flaggedPerDay: d3.format(",.1~f"),
+    pcrRate: d3.format(".1%"),
+  },
+  select: false,
+  layout: "auto"
+}));
+```
+
+### Contrails, seen by satellite
+
+```js
+display(Inputs.table(stats.filter((d) => !measuresPCR(d.key)), {
+  columns: ["source", "flagged", "flaggedPerDay"],
+  header: {source: "Source", flagged: "Contrail observations", flaggedPerDay: "Per day"},
+  format: {source: sourceName, flagged: d3.format(","), flaggedPerDay: d3.format(",.1~f")},
+  select: false,
+  layout: "auto",
+}));
+```
+
+<div class="small">
+An observation is one grid cell (about 25 km), in one hour, at one flight level. PCR is a persistent contrail region, where a contrail would form and last. IAGOS and GRUAN measure it from temperature and humidity; the satellite sources (ContrailWatch, Imperial) only record where they saw a contrail. PCR rate is the share of IAGOS flight distance, or GRUAN balloon samples, in PCR.
+</div>

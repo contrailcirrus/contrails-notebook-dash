@@ -24,3 +24,4 @@ footer: false
 ## Standalone Dashboards
 
 - [Global Contrail Heatmap](/global-contrail-heatmap/index.html)
+- [Example custom dash](/some-other-dash/index.html)

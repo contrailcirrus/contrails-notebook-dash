@@ -1,0 +1,9 @@
+[project]
+name = "bench-v2-map-view"
+version = "0.1.0"
+description = "Data staging for ContrailBench v2 map view"
+requires-python = ">=3.12"
+dependencies = [
+  "pandas",
+  "pyarrow",
+]

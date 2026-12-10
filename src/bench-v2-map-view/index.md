@@ -33,6 +33,7 @@ const {GeoJsonLayer, BitmapLayer, TextLayer, COORDINATE_SYSTEM} = globalThis.dec
 const land = FileAttachment("../@static/ne_110m_land.geojson").href;
 const {regions} = await FileAttachment("data/regions.json").json();
 const coverage = await FileAttachment("data/coverage.csv").csv({typed: true});
+const pcrRates = await FileAttachment("../bench-v2/iagos_pcr_rate.csv").csv({typed: true});
 const locationFiles = {
   iagos: FileAttachment("data/locations/iagos.parquet"),
   gruan: FileAttachment("data/locations/gruan.parquet"),
@@ -230,18 +231,22 @@ const period = dates.length === 0 ? "No data for this season yet."
 ```
 
 ```js
+const measuresPCR = (key) => key === "iagos" || key === "gruan";
+
 const stats = Array.from(SOURCES, ([key, name]) => {
   const days = seasonCoverage.filter((d) => d.region === region && d.source === key);
   const total = (column) => (days.some((d) => d[column] != null) ? d3.sum(days, (d) => d[column]) : undefined);
   const all = total("sampled_cells");
-  const contrail = total("contrail_cells");
   return {
+    key,
     source: name,
     all,
     allPerDay: d3.mean(days, (d) => d.sampled_cells),
-    contrail,
-    contrailPerDay: d3.mean(days, (d) => d.contrail_cells),
-    share: all ? contrail / all : undefined,
+    flagged: total("flagged_cells"),
+    flaggedPerDay: d3.mean(days, (d) => d.flagged_cells),
+    pcrRate: key === "iagos" ? pcrRates.find((d) => d.region === region && d.season === season)?.pcr_rate
+      : key === "gruan" && all >= 100 ? d3.sum(days, (d) => d.pcr_amount) / d3.sum(days, (d) => d.sampled_amount)
+      : undefined,
   };
 });
 ```
@@ -262,7 +267,7 @@ const source = view(segmented(Inputs.radio([...SOURCES.keys()], {label: "Source"
 <div id="map"></div>
 
 ```js
-const kind = ["iagos", "gruan"].includes(source) ? "All observations" : "Contrail observations";
+const kind = measuresPCR(source) ? "All observations" : "Contrail observations";
 const number = d3.format(",");
 const classes = breaks.length === 0 ? [] : [1, ...breaks].map((low, i) => {
   if (i === breaks.length) return `${number(low)}+`;
@@ -279,29 +284,46 @@ display(html`<div class="legend">
 
 ${period}
 
+### PCR, measured by aircraft and balloons
+
 ```js
-display(Inputs.table(stats, {
+const sourceName = (name) => d3.create("span").classed("current-source", name === SOURCES.get(source)).text(name).node();
+
+display(Inputs.table(stats.filter((d) => measuresPCR(d.key)), {
+  columns: ["source", "all", "allPerDay", "flagged", "flaggedPerDay", "pcrRate"],
   header: {
     source: "Source",
     all: "Observations",
     allPerDay: "Per day",
-    contrail: "With contrail",
-    contrailPerDay: "Per day",
-    share: "Contrail share",
+    flagged: "PCR",
+    flaggedPerDay: "Per day",
+    pcrRate: "PCR rate",
   },
   format: {
-    source: (name) => d3.create("span").classed("current-source", name === SOURCES.get(source)).text(name).node(),
+    source: sourceName,
     all: d3.format(","),
     allPerDay: d3.format(",.1~f"),
-    contrail: d3.format(","),
-    contrailPerDay: d3.format(",.1~f"),
-    share: d3.format(".1%"),
+    flagged: d3.format(","),
+    flaggedPerDay: d3.format(",.1~f"),
+    pcrRate: d3.format(".1%"),
   },
   select: false,
-  layout: "auto", // scroll on narrow screens rather than cut numbers off
+  layout: "auto"
+}));
+```
+
+### Contrails, seen by satellite
+
+```js
+display(Inputs.table(stats.filter((d) => !measuresPCR(d.key)), {
+  columns: ["source", "flagged", "flaggedPerDay"],
+  header: {source: "Source", flagged: "Contrail observations", flaggedPerDay: "Per day"},
+  format: {source: sourceName, flagged: d3.format(","), flaggedPerDay: d3.format(",.1~f")},
+  select: false,
+  layout: "auto",
 }));
 ```
 
 <div class="small">
-An observation is one grid cell (about 25 km), in one hour, at one flight level. The satellite sources (ContrailWatch, Imperial) only record where they saw a contrail.
+An observation is one grid cell (about 25 km), in one hour, at one flight level. PCR is a persistent contrail region, where a contrail would form and last. IAGOS and GRUAN measure it from temperature and humidity; the satellite sources (ContrailWatch, Imperial) only record where they saw a contrail. PCR rate is the share of IAGOS flight distance, or GRUAN balloon samples, in PCR.
 </div>

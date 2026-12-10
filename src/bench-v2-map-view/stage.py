@@ -7,13 +7,15 @@ ContrailBench v2 evaluation datasets, one file per hour and flight level:
 gs://contrails-301217-contrail-bench/v2/evaluation-datasets/
 
 An observation is one 0.25 degree grid cell, in one hour, at one flight level.
-`contrail_cells` have evidence of a contrail, matching what the hit rates are scored on:
+`flagged_cells` are what the hit rates are scored on: cells in PCR (IAGOS, GRUAN) or with a
+contrail seen by satellite (ContrailWatch, Imperial):
 https://github.com/contrailcirrus/contrail-bench/blob/26a47ae/contrailbench/data.py
 `sampled_cells` are all cells observed. Only IAGOS and GRUAN record these.
 
 ## Output
 
-data/coverage.csv: observations per day, region and source.
+data/coverage.csv: observations per day, region and source. For PCR rates, also the flight
+distance (IAGOS) or number of samples (GRUAN), in PCR and in total.
 data/locations/<source>.parquet: observations per season in each 0.25 degree cell, for the map.
 Counts all observations where recorded (IAGOS, GRUAN), otherwise contrail observations.
 
@@ -62,7 +64,7 @@ SEASONS = {
 # 24 hours x 18 flight levels
 FILES_PER_DAY = 24 * 18
 
-# source: (folder, contrail column, sampled column)
+# source: (folder, flagged column, sampled column)
 SOURCES = {
     "iagos": ("iagos", "pcr_distance", "total_distance"),
     "gruan": ("gruan", "pcr_count", "total_count"),
@@ -99,22 +101,24 @@ def count_day(
 
     season = next(name for name, months in SEASONS.items() if date.month in months)
     locations = {
-        (source, season): locate(df, sampled or contrail)
-        for source, (source_folder, contrail, sampled) in SOURCES.items()
+        (source, season): locate(df, sampled or flagged)
+        for source, (source_folder, flagged, sampled) in SOURCES.items()
         if source_folder == folder
     }
 
     rows = []
     for region, inside in region_masks(df):
-        for source, (source_folder, contrail, sampled) in SOURCES.items():
+        for source, (source_folder, flagged, sampled) in SOURCES.items():
             if source_folder != folder:
                 continue
             rows.append({
                 "date": date,
                 "region": region,
                 "source": source,
-                "contrail_cells": (inside & (df[contrail] > 0)).sum(),
+                "flagged_cells": (inside & (df[flagged] > 0)).sum(),
                 "sampled_cells": (inside & (df[sampled] > 0)).sum() if sampled else None,
+                "pcr_amount": round(float(df.loc[inside, flagged].sum()), 1) if sampled else None,
+                "sampled_amount": round(float(df.loc[inside, sampled].sum()), 1) if sampled else None,
             })
     return rows, locations
 

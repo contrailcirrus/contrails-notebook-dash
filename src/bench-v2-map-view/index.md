@@ -14,6 +14,7 @@ form.segmented input { position: absolute; opacity: 0; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0.5rem 0; font: 13px var(--sans-serif); }
 .legend i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; border-radius: 2px; vertical-align: -1px; }
 #map { position: relative; height: 500px; border-radius: 8px; overflow: hidden; background: #eaf1f6; }
+tr:has(.current-source) { background: var(--color-gray-100); font-weight: 600; }
 </style>
 
 ```js
@@ -124,7 +125,6 @@ function paint() {
     const column = Math.round((x + 180) / step) % width;
     totals[row * width + column] += counts[i];
   }
-  // colour ranges follow what's on screen, rounded to one significant figure
   const filled = totals.filter((total) => total > 0).sort();
   const breaks = [];
   for (const p of [0.4, 0.7, 0.9]) {
@@ -176,7 +176,6 @@ deckInstance.setProps({
       data: regions,
       pickable: true,
       getText: (d) => d.name,
-      // above each box, so names don't cover the data
       getPosition: ({bounds: [w, e, s, n]}) => [(w + e) / 2, n],
       getAlignmentBaseline: "bottom",
       getPixelOffset: [0, -5],
@@ -227,16 +226,22 @@ const seasonCoverage = season === "annual"
 const dates = [...new Set(seasonCoverage.map((d) => d3.utcFormat("%-d %B %Y")(d.date)))];
 const period = dates.length === 0 ? "No data for this season yet."
   : dates.length === 1 ? `Data for ${dates[0]} only.`
-  : `Daily average over ${dates.length} days in 2025.`;
+  : `Totals and daily averages over ${dates.length} days in 2025.`;
 ```
 
 ```js
 const stats = Array.from(SOURCES, ([key, name]) => {
   const days = seasonCoverage.filter((d) => d.region === region && d.source === key);
+  const total = (column) => (days.some((d) => d[column] != null) ? d3.sum(days, (d) => d[column]) : undefined);
+  const all = total("sampled_cells");
+  const contrail = total("contrail_cells");
   return {
     source: name,
-    all: d3.mean(days, (d) => d.sampled_cells),
-    contrail: d3.mean(days, (d) => d.contrail_cells),
+    all,
+    allPerDay: d3.mean(days, (d) => d.sampled_cells),
+    contrail,
+    contrailPerDay: d3.mean(days, (d) => d.contrail_cells),
+    share: all ? contrail / all : undefined,
   };
 });
 ```
@@ -276,9 +281,24 @@ ${period}
 
 ```js
 display(Inputs.table(stats, {
-  header: {source: "Source", all: "All observations / day", contrail: "With contrail / day"},
-  format: {all: d3.format(",.1~f"), contrail: d3.format(",.1~f")},
+  header: {
+    source: "Source",
+    all: "Observations",
+    allPerDay: "Per day",
+    contrail: "With contrail",
+    contrailPerDay: "Per day",
+    share: "Contrail share",
+  },
+  format: {
+    source: (name) => d3.create("span").classed("current-source", name === SOURCES.get(source)).text(name).node(),
+    all: d3.format(","),
+    allPerDay: d3.format(",.1~f"),
+    contrail: d3.format(","),
+    contrailPerDay: d3.format(",.1~f"),
+    share: d3.format(".1%"),
+  },
   select: false,
+  layout: "auto", // scroll on narrow screens rather than cut numbers off
 }));
 ```
 

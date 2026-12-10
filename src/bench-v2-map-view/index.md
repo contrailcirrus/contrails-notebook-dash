@@ -5,6 +5,12 @@ title: ContrailBench v2 (map view)
 <style>
 body { max-width: 1000px; }
 p, table, figure, form, h1, h2, h3 { max-width: 100% !important; }
+form.segmented { width: auto; }
+form.segmented > div { display: flex; flex-wrap: wrap; gap: 4px; }
+form.segmented > div > label { position: relative; margin: 0; padding: 3px 10px; border: 1px solid var(--theme-foreground-faint); border-radius: 0.25rem; cursor: pointer; }
+form.segmented > div > label:has(:checked) { background: var(--color-exo-black); border-color: var(--color-exo-black); color: white; }
+form.segmented > div > label:has(:focus-visible) { outline: 2px solid var(--color-tropo-blue); outline-offset: 1px; }
+form.segmented input { position: absolute; opacity: 0; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0.5rem 0; font: 13px var(--sans-serif); }
 .legend i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; border-radius: 2px; vertical-align: -1px; }
 #map { position: relative; height: 500px; border-radius: 8px; overflow: hidden; background: #eaf1f6; }
@@ -61,16 +67,15 @@ const deckInstance = new DeckGL({
   onViewStateChange: ({viewState}) => deckInstance.setProps({viewState}),
   controller: {scrollZoom: true, dragRotate: false, touchRotate: false},
   getCursor: ({isDragging, isHovering}) => (isDragging ? "grabbing" : isHovering ? "pointer" : "grab"),
-  onClick: ({object}) => setRegion(object?.properties.key ?? "global"),
+  // object is either a box or its name tag
+  onClick: ({object}) => setRegion(object?.properties?.key ?? object?.key ?? "global"),
 });
 
 invalidation.then(() => deckInstance.finalize());
 ```
 
 ```js
-const CLASSES = ["1–9", "10–99", "100–999", "1,000+"];
 const COLORS = ["#ffc999", "#f98a33", "#c24e00", "#5c1f00"];
-const color = d3.scaleThreshold([10, 100, 1000], COLORS);
 ```
 
 ```js
@@ -119,16 +124,25 @@ function paint() {
     const column = Math.round((x + 180) / step) % width;
     totals[row * width + column] += counts[i];
   }
+  // colour ranges follow what's on screen, rounded to one significant figure
+  const filled = totals.filter((total) => total > 0).sort();
+  const breaks = [];
+  for (const p of [0.4, 0.7, 0.9]) {
+    const value = Number((d3.quantileSorted(filled, p) ?? 0).toPrecision(1));
+    breaks.push(Math.max(value, (breaks.at(-1) ?? 1) + 1));
+  }
+  const color = d3.scaleThreshold(breaks, COLORS);
+
   const image = new ImageData(width, height);
   totals.forEach((total, i) => {
     if (!total) return;
     const {r, g, b} = d3.rgb(color(total));
     image.data.set([r, g, b, 255], i * 4);
   });
-  return image;
+  return {image, breaks: filled.length ? breaks : []};
 }
 
-const image = paint();
+const {image, breaks} = paint();
 ```
 
 ```js
@@ -160,14 +174,22 @@ deckInstance.setProps({
     new TextLayer({
       id: "region-names",
       data: regions,
+      pickable: true,
       getText: (d) => d.name,
       // above each box, so names don't cover the data
       getPosition: ({bounds: [w, e, s, n]}) => [(w + e) / 2, n],
       getAlignmentBaseline: "bottom",
-      getPixelOffset: [0, -3],
+      getPixelOffset: [0, -5],
       getSize: 13,
-      getColor: [22, 26, 38],
       fontFamily: "Aeonik",
+      getColor: (d) => (d.key === region ? [255, 255, 255] : [22, 26, 38]),
+      background: true,
+      backgroundPadding: [8, 4],
+      backgroundBorderRadius: 4,
+      getBackgroundColor: (d) => (d.key === region ? [22, 26, 38] : [255, 255, 255]),
+      getBorderColor: [16, 147, 255],
+      getBorderWidth: 1,
+      updateTriggers: {getColor: region, getBackgroundColor: region},
     }),
   ],
 });
@@ -194,7 +216,6 @@ const SEASONS = new Map([
   ["Autumn", "autumn"],
   ["Winter", "winter"],
 ]);
-// same months as the benchmark
 const MONTHS = {spring: [3, 4, 5], summer: [6, 7, 8], autumn: [9, 10, 11], winter: [12, 1, 2]};
 ```
 
@@ -227,17 +248,25 @@ const stats = Array.from(SOURCES, ([key, name]) => {
 How much observational data is behind the ContrailBench v2 scores.
 
 ```js
-const season = view(Inputs.select(SEASONS, {label: "Season"}));
-const source = view(Inputs.radio([...SOURCES.keys()], {label: "Source", format: (key) => SOURCES.get(key), value: "iagos"}));
+const segmented = (input) => (input.classList.add("segmented"), input);
+
+const season = view(segmented(Inputs.radio(SEASONS, {label: "Season", value: "annual"})));
+const source = view(segmented(Inputs.radio([...SOURCES.keys()], {label: "Source", format: (key) => SOURCES.get(key), value: "iagos"})));
 ```
 
 <div id="map"></div>
 
 ```js
 const kind = ["iagos", "gruan"].includes(source) ? "All observations" : "Contrail observations";
+const number = d3.format(",");
+const classes = breaks.length === 0 ? [] : [1, ...breaks].map((low, i) => {
+  if (i === breaks.length) return `${number(low)}+`;
+  const high = breaks[i] - 1;
+  return low === high ? number(low) : `${number(low)}–${number(high)}`;
+});
 display(html`<div class="legend">
-  <span>${kind} in each ${step}° square:</span>
-  ${CLASSES.map((label, i) => html`<span><i style="background: ${COLORS[i]}"></i>${label}</span>`)}
+  <span>${classes.length ? `${kind} in each ${step}° square:` : "No observations here."}</span>
+  ${classes.map((label, i) => html`<span><i style="background: ${COLORS[i]}"></i>${label}</span>`)}
 </div>`);
 ```
 

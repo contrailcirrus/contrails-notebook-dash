@@ -75,7 +75,7 @@ const color = d3.scaleThreshold([10, 100, 1000], COLORS);
 
 ```js
 const table = await locationFiles[source].parquet();
-const [lons, lats, counts] = ["longitude", "latitude", "observations"].map((name) => table.getChild(name).toArray());
+const [lons, lats, counts, seasons] = ["longitude", "latitude", "observations", "season"].map((name) => table.getChild(name).toArray());
 ```
 
 ```js
@@ -112,11 +112,12 @@ const height = 170 / step + 1;
 function paint() {
   const totals = new Int32Array(width * height);
   for (let i = 0; i < counts.length; ++i) {
+    if (season !== "annual" && seasons[i] !== season) continue;
     const [x, y] = [lons[i], lats[i]];
     if (x < west || x > east || y < south || y > north || Math.abs(y) > 85) continue;
     const row = Math.round((85 - y) / step);
     const column = Math.round((x + 180) / step) % width;
-    totals[row * width + column] += counts[i]; // summed over seasons
+    totals[row * width + column] += counts[i];
   }
   const image = new ImageData(width, height);
   totals.forEach((total, i) => {
@@ -186,16 +187,31 @@ const SOURCES = new Map([
   ["imperial_low", "Imperial (tolerant)"],
 ]);
 
-const [first, last] = d3.extent(coverage, (d) => d.date);
-const formatDate = d3.utcFormat("%-d %B %Y");
-const period = +first === +last
-  ? `Data for ${formatDate(first)} only.`
-  : `Daily average, ${formatDate(first)} to ${formatDate(last)}.`;
+const SEASONS = new Map([
+  ["Annual", "annual"],
+  ["Spring", "spring"],
+  ["Summer", "summer"],
+  ["Autumn", "autumn"],
+  ["Winter", "winter"],
+]);
+// same months as the benchmark
+const MONTHS = {spring: [3, 4, 5], summer: [6, 7, 8], autumn: [9, 10, 11], winter: [12, 1, 2]};
+```
+
+```js
+const seasonCoverage = season === "annual"
+  ? coverage
+  : coverage.filter((d) => MONTHS[season].includes(d.date.getUTCMonth() + 1));
+
+const dates = [...new Set(seasonCoverage.map((d) => d3.utcFormat("%-d %B %Y")(d.date)))];
+const period = dates.length === 0 ? "No data for this season yet."
+  : dates.length === 1 ? `Data for ${dates[0]} only.`
+  : `Daily average over ${dates.length} days in 2025.`;
 ```
 
 ```js
 const stats = Array.from(SOURCES, ([key, name]) => {
-  const days = coverage.filter((d) => d.region === region && d.source === key);
+  const days = seasonCoverage.filter((d) => d.region === region && d.source === key);
   return {
     source: name,
     all: d3.mean(days, (d) => d.sampled_cells),
@@ -211,7 +227,8 @@ const stats = Array.from(SOURCES, ([key, name]) => {
 How much observational data is behind the ContrailBench v2 scores.
 
 ```js
-const source = view(Inputs.radio([...SOURCES.keys()], {format: (key) => SOURCES.get(key), value: "iagos"}));
+const season = view(Inputs.select(SEASONS, {label: "Season"}));
+const source = view(Inputs.radio([...SOURCES.keys()], {label: "Source", format: (key) => SOURCES.get(key), value: "iagos"}));
 ```
 
 <div id="map"></div>

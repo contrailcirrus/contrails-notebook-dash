@@ -1,0 +1,8 @@
+{
+  "source": "https://github.com/contrailcirrus/contrail-bench/blob/26a47ae/reports/v2/analysis/src/config.py",
+  "regions": [
+    {"key": "north_atlantic", "name": "North Atlantic", "bounds": [-70, -5, 40, 63]},
+    {"key": "usa", "name": "USA", "bounds": [-126, -66, 23, 50]},
+    {"key": "europe", "name": "Europe", "bounds": [-12, 20, 35, 60]}
+  ]
+}

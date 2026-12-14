@@ -30,25 +30,35 @@ const {GeoJsonLayer, BitmapLayer, TextLayer, COORDINATE_SYSTEM} = globalThis.dec
 ```
 
 ```js
+import * as Arrow from "npm:apache-arrow";
+import initParquet, {readParquet} from "npm:parquet-wasm";
+```
+
+```js
+const dataUrl = (name) => `https://storage.googleapis.com/storage/v1/b/contrailbench-public-data/o/${encodeURIComponent(`v2/dashboards/evaluation-data/${name}`)}?alt=media`;
+```
+
+```js
 const land = FileAttachment("../@static/ne_110m_land.geojson").href;
-const {regions} = await FileAttachment("data/regions.json").json();
-const coverageFiles = [FileAttachment("data/2024/coverage.csv"), FileAttachment("data/2025/coverage.csv")];
-const coverage = (await Promise.all(coverageFiles.map((file) => file.csv({typed: true})))).flat();
-const locationFiles = {
-  2024: {
-    iagos: FileAttachment("data/2024/locations/iagos.parquet"),
-    gruan: FileAttachment("data/2024/locations/gruan.parquet"),
-    contrailwatch: FileAttachment("data/2024/locations/contrailwatch.parquet"),
-  },
-  2025: {
-    iagos: FileAttachment("data/2025/locations/iagos.parquet"),
-    gruan: FileAttachment("data/2025/locations/gruan.parquet"),
-    contrailwatch: FileAttachment("data/2025/locations/contrailwatch.parquet"),
-    imperial_medium: FileAttachment("data/2025/locations/imperial_medium.parquet"),
-    imperial_high: FileAttachment("data/2025/locations/imperial_high.parquet"),
-    imperial_low: FileAttachment("data/2025/locations/imperial_low.parquet"),
-  },
+
+const NAMES = {north_atlantic: "North Atlantic", usa: "USA", europe: "Europe"};
+const boxes = await d3.json(dataUrl("regions.json"));
+const regions = Object.entries(NAMES).map(([key, name]) => ({key, name, bounds: boxes.find((d) => d.key === key).bounds}));
+
+const coverage = (await Promise.all([2024, 2025].map((year) => d3.csv(dataUrl(`${year}/coverage.csv`), d3.autoType)))).flat();
+
+const LOCATIONS = {
+  2024: ["iagos", "gruan", "contrailwatch"],
+  2025: ["iagos", "gruan", "contrailwatch", "imperial_medium", "imperial_high", "imperial_low"],
 };
+
+await initParquet(import.meta.resolve("npm:parquet-wasm/esm/parquet_wasm_bg.wasm"));
+
+async function readLocations(year, source) {
+  const response = await fetch(dataUrl(`${year}/locations/${source}.parquet`));
+  if (!response.ok) throw new Error(`${response.status} reading ${year} ${source} locations`);
+  return Arrow.tableFromIPC(readParquet(new Uint8Array(await response.arrayBuffer())).intoIPCStream());
+}
 ```
 
 ```js
@@ -89,8 +99,8 @@ const COLORS = ["#ffc999", "#f98a33", "#c24e00", "#5c1f00"];
 
 ```js
 // one set of columns for each selected year that has this source
-const parts = await Promise.all(years.flatMap((year) => locationFiles[year][source] ?? []).map(async (file) => {
-  const table = await file.parquet();
+const parts = await Promise.all(years.filter((year) => LOCATIONS[year].includes(source)).map(async (year) => {
+  const table = await readLocations(year, source);
   return ["longitude", "latitude", "total", "pcr", "season"].map((name) => table.getChild(name)?.toArray());
 }));
 ```

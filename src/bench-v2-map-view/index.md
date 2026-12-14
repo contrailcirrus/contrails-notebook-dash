@@ -237,9 +237,11 @@ const stats = Array.from(SOURCES, ([key, name]) => {
   const days = seasonCoverage.filter((d) => d.region === region && d.source === key);
   const total = (column) => (days.some((d) => d[column] != null) ? d3.sum(days, (d) => d[column]) : undefined);
   const all = total("sampled_cells");
+  const cells = measuresPCR(key) ? "sampled_cells" : "flagged_cells";
   return {
     key,
     source: name,
+    dayCount: days.filter((d) => d[cells] > 0).length,
     all,
     allPerDay: d3.mean(days, (d) => d.sampled_cells),
     flagged: total("flagged_cells"),
@@ -253,9 +255,9 @@ const stats = Array.from(SOURCES, ([key, name]) => {
 
 # ContrailBench
 
-### `v2 map view`
+### `v2 evaluation data`
 
-How much observational data is behind the ContrailBench v2 scores.
+Quantity and location of observations used in ContrailBench v2
 
 ```js
 const segmented = (input) => (input.classList.add("segmented"), input);
@@ -267,7 +269,7 @@ const source = view(segmented(Inputs.radio([...SOURCES.keys()], {label: "Source"
 <div id="map"></div>
 
 ```js
-const kind = measuresPCR(source) ? "All observations" : "Contrail observations";
+const aggregation = selected ? "" : " (aggregated to 1 deg)";
 const number = d3.format(",");
 const classes = breaks.length === 0 ? [] : [1, ...breaks].map((low, i) => {
   if (i === breaks.length) return `${number(low)}+`;
@@ -275,7 +277,7 @@ const classes = breaks.length === 0 ? [] : [1, ...breaks].map((low, i) => {
   return low === high ? number(low) : `${number(low)}–${number(high)}`;
 });
 display(html`<div class="legend">
-  <span>${classes.length ? `${kind} in each ${step}° square:` : "No observations here."}</span>
+  <span>${classes.length ? `Total grid cells${aggregation}:` : "No grid cells here."}</span>
   ${classes.map((label, i) => html`<span><i style="background: ${COLORS[i]}"></i>${label}</span>`)}
 </div>`);
 ```
@@ -284,20 +286,21 @@ display(html`<div class="legend">
 
 ${period}
 
-### PCR, measured by aircraft and balloons
+### Grid cells with in-situ measurements
 
 ```js
 const sourceName = (name) => d3.create("span").classed("current-source", name === SOURCES.get(source)).text(name).node();
 
 display(Inputs.table(stats.filter((d) => measuresPCR(d.key)), {
-  columns: ["source", "all", "allPerDay", "flagged", "flaggedPerDay", "pcrRate"],
+  columns: ["source", "dayCount", "all", "allPerDay", "flagged", "flaggedPerDay", "pcrRate"],
   header: {
     source: "Source",
-    all: "Observations",
+    dayCount: "Days",
+    all: "Total",
     allPerDay: "Per day",
     flagged: "PCR",
     flaggedPerDay: "Per day",
-    pcrRate: "PCR rate",
+    pcrRate: html`<abbr title="Weighted by flight distance for IAGOS and by sample count for GRUAN">PCR rate*</abbr>`,
   },
   format: {
     source: sourceName,
@@ -312,18 +315,16 @@ display(Inputs.table(stats.filter((d) => measuresPCR(d.key)), {
 }));
 ```
 
-### Contrails, seen by satellite
+<div class="small" style="margin-bottom: 1.5rem;">* PCR rate is weighted by flight distance for IAGOS and by sample count for GRUAN.</div>
+
+### Grid cells with satellite attributions
 
 ```js
 display(Inputs.table(stats.filter((d) => !measuresPCR(d.key)), {
-  columns: ["source", "flagged", "flaggedPerDay"],
-  header: {source: "Source", flagged: "Contrail observations", flaggedPerDay: "Per day"},
+  columns: ["source", "dayCount", "flagged", "flaggedPerDay"],
+  header: {source: "Source", dayCount: "Days", flagged: "Total", flaggedPerDay: "Per day"},
   format: {source: sourceName, flagged: d3.format(","), flaggedPerDay: d3.format(",.1~f")},
   select: false,
   layout: "auto",
 }));
 ```
-
-<div class="small">
-An observation is one grid cell (about 25 km), in one hour, at one flight level. PCR is a persistent contrail region, where a contrail would form and last. IAGOS and GRUAN measure it from temperature and humidity; the satellite sources (ContrailWatch, Imperial) only record where they saw a contrail. PCR rate is the share of IAGOS flight distance, or GRUAN balloon samples, in PCR.
-</div>

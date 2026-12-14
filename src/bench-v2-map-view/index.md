@@ -32,15 +32,22 @@ const {GeoJsonLayer, BitmapLayer, TextLayer, COORDINATE_SYSTEM} = globalThis.dec
 ```js
 const land = FileAttachment("../@static/ne_110m_land.geojson").href;
 const {regions} = await FileAttachment("data/regions.json").json();
-const coverage = await FileAttachment("data/coverage.csv").csv({typed: true});
-const pcrRates = await FileAttachment("../bench-v2/iagos_pcr_rate.csv").csv({typed: true});
+const coverageFiles = [FileAttachment("data/2024/coverage.csv"), FileAttachment("data/2025/coverage.csv")];
+const coverage = (await Promise.all(coverageFiles.map((file) => file.csv({typed: true})))).flat();
 const locationFiles = {
-  iagos: FileAttachment("data/locations/iagos.parquet"),
-  gruan: FileAttachment("data/locations/gruan.parquet"),
-  contrailwatch: FileAttachment("data/locations/contrailwatch.parquet"),
-  imperial_medium: FileAttachment("data/locations/imperial_medium.parquet"),
-  imperial_high: FileAttachment("data/locations/imperial_high.parquet"),
-  imperial_low: FileAttachment("data/locations/imperial_low.parquet"),
+  2024: {
+    iagos: FileAttachment("data/2024/locations/iagos.parquet"),
+    gruan: FileAttachment("data/2024/locations/gruan.parquet"),
+    contrailwatch: FileAttachment("data/2024/locations/contrailwatch.parquet"),
+  },
+  2025: {
+    iagos: FileAttachment("data/2025/locations/iagos.parquet"),
+    gruan: FileAttachment("data/2025/locations/gruan.parquet"),
+    contrailwatch: FileAttachment("data/2025/locations/contrailwatch.parquet"),
+    imperial_medium: FileAttachment("data/2025/locations/imperial_medium.parquet"),
+    imperial_high: FileAttachment("data/2025/locations/imperial_high.parquet"),
+    imperial_low: FileAttachment("data/2025/locations/imperial_low.parquet"),
+  },
 };
 ```
 
@@ -81,8 +88,15 @@ const COLORS = ["#ffc999", "#f98a33", "#c24e00", "#5c1f00"];
 ```
 
 ```js
-const table = await locationFiles[source].parquet();
-const [lons, lats, counts, seasons] = ["longitude", "latitude", "observations", "season"].map((name) => table.getChild(name).toArray());
+// one set of columns for each selected year that has this source
+const parts = await Promise.all(years.flatMap((year) => locationFiles[year][source] ?? []).map(async (file) => {
+  const table = await file.parquet();
+  return ["longitude", "latitude", "total", "pcr", "season"].map((name) => table.getChild(name)?.toArray());
+}));
+```
+
+```js
+const showPCR = measuresPCR(source) && cells === "pcr";
 ```
 
 ```js
@@ -118,13 +132,16 @@ const height = 170 / step + 1;
 
 function paint() {
   const totals = new Int32Array(width * height);
-  for (let i = 0; i < counts.length; ++i) {
-    if (season !== "annual" && seasons[i] !== season) continue;
-    const [x, y] = [lons[i], lats[i]];
-    if (x < west || x > east || y < south || y > north || Math.abs(y) > 85) continue;
-    const row = Math.round((85 - y) / step);
-    const column = Math.round((x + 180) / step) % width;
-    totals[row * width + column] += counts[i];
+  for (const [lons, lats, total, pcr, seasons] of parts) {
+    const counts = showPCR ? pcr : total;
+    for (let i = 0; i < counts.length; ++i) {
+      if (season !== "annual" && seasons[i] !== season) continue;
+      const [x, y] = [lons[i], lats[i]];
+      if (x < west || x > east || y < south || y > north || Math.abs(y) > 85) continue;
+      const row = Math.round((85 - y) / step);
+      const column = Math.round((x + 180) / step) % width;
+      totals[row * width + column] += counts[i];
+    }
   }
   const filled = totals.filter((total) => total > 0).sort();
   const breaks = [];
@@ -216,18 +233,20 @@ const SEASONS = new Map([
   ["Autumn", "autumn"],
   ["Winter", "winter"],
 ]);
+const YEARS = new Map([["2025", [2025]], ["2024", [2024]], ["All years", [2024, 2025]]]);
 const MONTHS = {spring: [3, 4, 5], summer: [6, 7, 8], autumn: [9, 10, 11], winter: [12, 1, 2]};
 ```
 
 ```js
+const yearCoverage = coverage.filter((d) => years.includes(d.date.getUTCFullYear()));
 const seasonCoverage = season === "annual"
-  ? coverage
-  : coverage.filter((d) => MONTHS[season].includes(d.date.getUTCMonth() + 1));
+  ? yearCoverage
+  : yearCoverage.filter((d) => MONTHS[season].includes(d.date.getUTCMonth() + 1));
 
 const dates = [...new Set(seasonCoverage.map((d) => d3.utcFormat("%-d %B %Y")(d.date)))];
 const period = dates.length === 0 ? "No data for this season yet."
   : dates.length === 1 ? `Data for ${dates[0]} only.`
-  : `Totals and daily averages over ${dates.length} days in 2025.`;
+  : `Totals and daily averages over ${dates.length} days in ${years.join(" and ")}.`;
 ```
 
 ```js
@@ -241,13 +260,13 @@ const stats = Array.from(SOURCES, ([key, name]) => {
   return {
     key,
     source: name,
-    dayCount: days.filter((d) => d[cells] > 0).length,
+    dayCount: days.length ? days.filter((d) => d[cells] > 0).length : undefined,
     all,
     allPerDay: d3.mean(days, (d) => d.sampled_cells),
     flagged: total("flagged_cells"),
     flaggedPerDay: d3.mean(days, (d) => d.flagged_cells),
-    pcrRate: key === "iagos" ? pcrRates.find((d) => d.region === region && d.season === season)?.pcr_rate
-      : key === "gruan" && all >= 100 ? d3.sum(days, (d) => d.pcr_amount) / d3.sum(days, (d) => d.sampled_amount)
+    pcrRate: measuresPCR(key) && all >= 100
+      ? d3.sum(days, (d) => d.pcr_amount) / d3.sum(days, (d) => d.sampled_amount)
       : undefined,
   };
 });
@@ -262,8 +281,15 @@ Quantity and location of observations used in ContrailBench v2
 ```js
 const segmented = (input) => (input.classList.add("segmented"), input);
 
+const years = view(segmented(Inputs.radio(YEARS, {label: "Year", value: YEARS.get("2025")})));
 const season = view(segmented(Inputs.radio(SEASONS, {label: "Season", value: "annual"})));
 const source = view(segmented(Inputs.radio([...SOURCES.keys()], {label: "Source", format: (key) => SOURCES.get(key), value: "iagos"})));
+const cellsInput = segmented(Inputs.radio(new Map([["All grid cells", "total"], ["PCR grid cells", "pcr"]]), {label: "Show", value: "total"}));
+const cells = view(cellsInput);
+```
+
+```js
+cellsInput.style.display = measuresPCR(source) ? "" : "none";
 ```
 
 <div id="map"></div>
@@ -277,7 +303,7 @@ const classes = breaks.length === 0 ? [] : [1, ...breaks].map((low, i) => {
   return low === high ? number(low) : `${number(low)}–${number(high)}`;
 });
 display(html`<div class="legend">
-  <span>${classes.length ? `Total grid cells${aggregation}:` : "No grid cells here."}</span>
+  <span>${classes.length ? `${showPCR ? "PCR" : "Total"} grid cells${aggregation}:` : "No grid cells here."}</span>
   ${classes.map((label, i) => html`<span><i style="background: ${COLORS[i]}"></i>${label}</span>`)}
 </div>`);
 ```

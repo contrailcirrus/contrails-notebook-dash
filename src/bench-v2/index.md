@@ -164,7 +164,6 @@ const FORECASTS = new Map([
   ["ERA5", "era5"],
   ["Google", "google"],
   ["UKMO", "ukmo"],
-  ["GFS", "gfs"],
 ]);
 const OBSERVATIONS = new Map([
   ["IAGOS", "iagos"],

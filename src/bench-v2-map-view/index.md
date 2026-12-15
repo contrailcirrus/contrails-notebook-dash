@@ -11,6 +11,7 @@ form.segmented > div > label { position: relative; margin: 0; padding: 3px 10px;
 form.segmented > div > label:has(:checked) { background: var(--color-exo-black); border-color: var(--color-exo-black); color: white; }
 form.segmented > div > label:has(:focus-visible) { outline: 2px solid var(--color-tropo-blue); outline-offset: 1px; }
 form.segmented input { position: absolute; opacity: 0; }
+form.segmented > div > label:has(:disabled) { opacity: 0.35; cursor: not-allowed; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0.5rem 0; font: 13px var(--sans-serif); }
 .legend i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; border-radius: 2px; vertical-align: -1px; }
 #map { position: relative; height: 500px; border-radius: 8px; overflow: hidden; background: #eaf1f6; }
@@ -291,15 +292,30 @@ Quantity and location of observations used in ContrailBench v2
 ```js
 const segmented = (input) => (input.classList.add("segmented"), input);
 
-const years = view(segmented(Inputs.radio(YEARS, {label: "Year", value: YEARS.get("2025")})));
-const season = view(segmented(Inputs.radio(SEASONS, {label: "Season", value: "annual"})));
-const source = view(segmented(Inputs.radio([...SOURCES.keys()], {label: "Source", format: (key) => SOURCES.get(key), value: "iagos"})));
+const yearsInput = segmented(Inputs.radio(YEARS, {label: "Year", value: YEARS.get("2025")}));
+const seasonInput = segmented(Inputs.radio(SEASONS, {label: "Season", value: "annual"}));
+const sourceInput = segmented(Inputs.radio([...SOURCES.keys()], {label: "Source", format: (key) => SOURCES.get(key), value: "iagos"}));
 const cellsInput = segmented(Inputs.radio(new Map([["All grid cells", "total"], ["PCR grid cells", "pcr"]]), {label: "Show", value: "total"}));
+const years = view(yearsInput);
+const season = view(seasonInput);
+const source = view(sourceInput);
 const cells = view(cellsInput);
 ```
 
 ```js
-cellsInput.style.display = measuresPCR(source) ? "" : "none";
+const hasData = (key, yearList, seasonKey) => coverage.some((d) =>
+  d.source === key && d.region === region
+  && yearList.includes(d.date.getUTCFullYear())
+  && (seasonKey === "annual" || MONTHS[seasonKey].includes(d.date.getUTCMonth() + 1))
+  && d[measuresPCR(key) ? "sampled_cells" : "flagged_cells"] > 0);
+
+const grey = (input, values, available) =>
+  input.querySelectorAll("input").forEach((radio, i) => (radio.disabled = !available(values[i])));
+
+grey(yearsInput, [...YEARS.values()], (list) => hasData(source, list, season));
+grey(seasonInput, [...SEASONS.values()], (key) => hasData(source, years, key));
+grey(sourceInput, [...SOURCES.keys()], (key) => hasData(key, years, season));
+grey(cellsInput, ["total", "pcr"], () => measuresPCR(source));
 ```
 
 <div id="map"></div>

@@ -12,6 +12,3 @@ yarn-error.log
 .ipynb_checkpoints/
 .venv/
 .ruff_cache/
-
-# downloaded inputs for stage.py
-/staging/

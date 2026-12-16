@@ -554,6 +554,13 @@ const curveMarks = (curve) => {
       fill: curve.color,
       fillOpacity: curve.opacity,
     }),
+    Plot.dot(data.filter((d) => d.buffer === 0 || d.min_rhi === 1.0), {
+      x: (d) => d.penalty * 100,
+      y: (d) => d[`${curve.observations}_hit_rate`] * 100,
+      r: 2,
+      fill: "#ffffff",
+      fillOpacity: 1.0,
+    }),
   ];
 };
 
@@ -662,8 +669,8 @@ const rateMarks = () => {
 const marks = [
   ...randomMarks(),
   ...rateMarks(),
-  ...curves.map(curveMarks),
   ...curves.map(ciMarks),
+  ...curves.map(curveMarks),
   ...legendEntries.map(legendMarks),
 ];
 

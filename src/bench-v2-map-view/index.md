@@ -1,5 +1,5 @@
 ---
-title: ContrailBench v2 (map view)
+title: ContrailBench observations
 ---
 
 <style>
@@ -15,6 +15,8 @@ form.segmented > div > label:has(:disabled) { opacity: 0.35; cursor: not-allowed
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0.5rem 0; font: 13px var(--sans-serif); }
 .legend i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; border-radius: 2px; vertical-align: -1px; }
 #map { position: relative; height: 500px; border-radius: 8px; overflow: hidden; background: #eaf1f6; }
+#map .region-name { position: absolute; left: -999px; z-index: 1; margin: 0; padding: 3px 8px; border: 1px solid var(--color-tropo-blue); border-radius: 0.25rem; background: white; color: var(--color-exo-black); font: 13px Aeonik, var(--sans-serif); cursor: pointer; }
+#map .region-name.selected { background: var(--color-exo-black); color: white; }
 tr:has(.current-source) { background: var(--color-gray-100); font-weight: 600; }
 table.coverage th:not(:first-child), table.coverage td:not(:first-child) { text-align: right; }
 table.coverage tr > .divide { padding-left: 2rem; }
@@ -32,7 +34,7 @@ import "../@components/observer.js";
 ```js
 import "npm:deck.gl@9.3.3/dist.min.js";
 const {DeckGL, MapView, WebMercatorViewport, FlyToInterpolator} = globalThis.deck;
-const {GeoJsonLayer, BitmapLayer, TextLayer, COORDINATE_SYSTEM} = globalThis.deck;
+const {GeoJsonLayer, BitmapLayer, COORDINATE_SYSTEM} = globalThis.deck;
 ```
 
 ```js
@@ -85,6 +87,13 @@ const setRegion = (key) => (region.value = key);
 const HOME = {longitude: -50, latitude: 40, zoom: 1.6};
 const ZOOM_LIMITS = {minZoom: 0, maxZoom: 6};
 
+// region names are HTML, as text drawn on the map's canvas looks soft
+const labels = regions.map(({key, name, bounds: [w, e, , n]}) => {
+  const button = html`<button class="region-name">${name}</button>`;
+  button.onclick = () => setRegion(key);
+  return {key, button, position: [(w + e) / 2, n]};
+});
+
 const deckInstance = new DeckGL({
   container: document.getElementById("map"),
   style: {position: "relative"},
@@ -93,11 +102,23 @@ const deckInstance = new DeckGL({
   onViewStateChange: ({viewState}) => deckInstance.setProps({viewState}),
   controller: {scrollZoom: true, dragRotate: false, touchRotate: false},
   getCursor: ({isDragging, isHovering}) => (isDragging ? "grabbing" : isHovering ? "pointer" : "grab"),
-  // object is either a box or its name tag
-  onClick: ({object}) => setRegion(object?.properties?.key ?? object?.key ?? "global"),
+  onClick: ({object}) => setRegion(object?.properties.key ?? "global"),
+  onAfterRender: () => {
+    const viewport = deckInstance.getViewports()[0];
+    for (const {button, position} of labels) {
+      const [x, y] = viewport.project(position);
+      button.style.left = `${Math.round(x - button.offsetWidth / 2)}px`;
+      button.style.top = `${Math.round(y - button.offsetHeight - 5)}px`;
+    }
+  },
 });
 
-invalidation.then(() => deckInstance.finalize());
+document.getElementById("map").append(...labels.map((d) => d.button));
+
+invalidation.then(() => {
+  deckInstance.finalize();
+  labels.forEach((d) => d.button.remove());
+});
 ```
 
 ```js
@@ -222,8 +243,7 @@ const {image, breaks, empty} = mode === "two" ? paintPair() : paint();
 ```
 
 ```js
-// deck.gl draws text to a canvas, so the font has to load first
-await document.fonts.load("13px Aeonik");
+for (const {key, button} of labels) button.classList.toggle("selected", key === region);
 
 deckInstance.setProps({
   layers: [
@@ -246,25 +266,6 @@ deckInstance.setProps({
       getLineWidth: (d) => (d.properties.key === region ? 3 : 1.5),
       lineWidthUnits: "pixels",
       updateTriggers: {getLineWidth: region},
-    }),
-    new TextLayer({
-      id: "region-names",
-      data: regions,
-      pickable: true,
-      getText: (d) => d.name,
-      getPosition: ({bounds: [w, e, s, n]}) => [(w + e) / 2, n],
-      getAlignmentBaseline: "bottom",
-      getPixelOffset: [0, -5],
-      getSize: 13,
-      fontFamily: "Aeonik",
-      getColor: (d) => (d.key === region ? [255, 255, 255] : [22, 26, 38]),
-      background: true,
-      backgroundPadding: [8, 4],
-      backgroundBorderRadius: 4,
-      getBackgroundColor: (d) => (d.key === region ? [22, 26, 38] : [255, 255, 255]),
-      getBorderColor: [16, 147, 255],
-      getBorderWidth: 1,
-      updateTriggers: {getColor: region, getBackgroundColor: region},
     }),
   ],
 });
@@ -334,9 +335,9 @@ const stats = Array.from(SOURCES, ([key, name]) => {
 
 # ContrailBench
 
-### `v2 evaluation data`
+### `observations`
 
-Quantity and location of observations used in ContrailBench v2
+Where and when the observations used in ContrailBench were made
 
 ```js
 const segmented = (input) => (input.classList.add("segmented"), input);
@@ -426,15 +427,15 @@ if (mode === "one") {
   const [a, b] = [SOURCES.get(first), SOURCES.get(second)];
   const agreeing = shading === "agreement";
   const keys = agreeing
-    ? ["Agree in every shared cell", "Agree in some", "Agree in none", `${a}, nothing shared`]
-    : [`Only ${a}`, `Only ${b}`, "Both, never in the same cell and hour", "Both in the same cell and hour"];
+    ? ["All shared cells agree", "Some agree", "None agree", `${a}, no shared cells`]
+    : [`Only ${a}`, `Only ${b}`, "Both, but no shared grid cells", "Both, with shared grid cells"];
   const colors = agreeing ? AGREE_COLORS : PAIR_COLORS;
   display(html`<div class="legend">
-    <span>${empty ? "No grid cells here." : `Squares${aggregation}:`}</span>
+    <span>${empty ? "No grid cells here." : `Map squares${aggregation}:`}</span>
     ${empty ? [] : keys.map((label, i) => html`<span><i style="background: ${colors[i]}"></i>${label}</span>`)}
   </div>`);
   if (agreeing) {
-    display(html`<div class="small">Agree means ${a} was in PCR where ${b} saw a contrail.</div>`);
+    display(html`<div class="small">Agree means ${a} was in PCR in a grid cell with a ${b} attribution.</div>`);
   }
 }
 ```
@@ -504,43 +505,43 @@ function comparison() {
   const percent = (part, whole) => (whole ? d3.format(".1%")(part / whole) : "");
 
   const tables = [html`<div>
-    <h3>Grid cells seen in the same hour</h3>
+    <h3>Grid cell overlap</h3>
     <table class="coverage">
       <thead><tr><th>Only ${a}</th><th>Only ${b}</th><th>Both</th><th>Days with both</th></tr></thead>
       <tbody><tr>
         ${cell(allA - both)}${cell(allB - both)}${cell(both)}${cell(overlap.filter((d) => d.both > 0).length)}
       </tr></tbody>
     </table>
-    ${measuresPCR(first) ? "" : html`<div class="small">${percent(both, allA)} of ${a} cells were also seen by ${b}, and ${percent(both, allB)} of ${b} cells by ${a}.</div>`}
+    ${measuresPCR(first) ? "" : html`<div class="small">${percent(both, allA)} of ${a} grid cells are also in ${b}, and ${percent(both, allB)} of ${b} grid cells are in ${a}.</div>`}
   </div>`];
 
   const bothPCR = d3.sum(overlap, (d) => d.both_pcr);
   if (first === "gruan") {
     tables.push(html`<div>
-      <h3>Do they agree?</h3>
+      <h3>Agreement</h3>
       <table class="coverage">
-        <thead><tr><th>${a} cells</th><th>${b} saw a contrail</th></tr></thead>
+        <thead><tr><th>${a} grid cells</th><th>${b} attribution</th></tr></thead>
         <tbody>
           <tr><td>In PCR</td>${cell(bothPCR)}</tr>
           <tr><td>Not in PCR</td>${cell(both - bothPCR)}</tr>
           <tr><td>Share in PCR</td><td>${percent(bothPCR, both)}</td></tr>
         </tbody>
       </table>
-      <div class="small">GRUAN balloons make no contrails, so a missing one isn't counted.</div>
+      <div class="small">GRUAN balloons form no contrails, so grid cells without an attribution are left out.</div>
     </div>`);
   } else if (insitu) {
     const pcrA = total(first, "flagged_cells");
     tables.push(html`<div>
-      <h3>Do they agree?</h3>
+      <h3>Agreement</h3>
       <table class="coverage">
-        <thead><tr><th>${a} cells</th><th>${b} saw a contrail</th><th>No contrail recorded</th></tr></thead>
+        <thead><tr><th>${a} grid cells</th><th>${b} attribution</th><th>No attribution</th></tr></thead>
         <tbody>
           <tr><td>In PCR</td>${cell(bothPCR)}${cell(pcrA - bothPCR)}</tr>
           <tr><td>Not in PCR</td>${cell(both - bothPCR)}${cell(allA - pcrA - both + bothPCR)}</tr>
           <tr><td>Share in PCR</td><td>${percent(bothPCR, both)}</td><td>${percent(pcrA - bothPCR, allA - both)}</td></tr>
         </tbody>
       </table>
-      <div class="small">"No contrail recorded" includes places and times the satellite doesn't cover.</div>
+      <div class="small">"No attribution" includes places and times the satellite doesn't cover.</div>
     </div>`);
   }
   return html`<div>${tables}</div>`;

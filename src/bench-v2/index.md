@@ -142,6 +142,18 @@ title: ContrailBench v2
     flex: 0 0 auto;
     margin: 0 0.35rem 0 0;
   }
+  
+  .bench-downloads {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 1rem;
+    font-size: 12px;
+    margin: 1rem 0;
+    a {
+      color: var(--theme-foreground-muted);
+    }
+  }
 
 </style>
 
@@ -781,6 +793,25 @@ ${quickLink("Lead times", [
 
 ```
 
+
+<!-- Export figure image and data -->
+```js
+import { savePNG } from "./savepng.js";
+
+const csvUrl = await FileAttachment("benchmarks.csv").url();
+const logoUrl = await FileAttachment("../@static/logo-black.svg").url(); // PNG download always uses light-mode logo
+
+const pngLink = html`<a href="#">↓ Download PNG</a>`;
+const csvLink = html`<a href="${csvUrl}" download="contrailbench-v2.csv"
+  >↓ Download data (CSV)</a
+>`;
+
+pngLink.addEventListener("click", async (e) => {
+  e.preventDefault();
+  savePNG(chart, subtitle, logoUrl, W, H);
+});
+```
+
 # ContrailBench
 
 ### `v2`
@@ -812,5 +843,10 @@ ${quickLinks}
 
 <div class="card">
   ${chart}
+  
+  <div class="bench-downloads">
+    <div>${pngLink}</div>
+    <div>${csvLink}</div>
+  </div>
 </div>
 

@@ -16,6 +16,11 @@ form.segmented > div > label:has(:disabled) { opacity: 0.35; cursor: not-allowed
 .legend i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; border-radius: 2px; vertical-align: -1px; }
 #map { position: relative; height: 500px; border-radius: 8px; overflow: hidden; background: #eaf1f6; }
 tr:has(.current-source) { background: var(--color-gray-100); font-weight: 600; }
+table.coverage th:not(:first-child), table.coverage td:not(:first-child) { text-align: right; }
+table.coverage tr > .divide { padding-left: 2rem; }
+table.coverage th.group { text-align: center; }
+table.coverage th.group > div { border-bottom: 1px solid var(--theme-foreground-faint); }
+table.coverage thead tr:not(:last-child) { border-bottom: none; }
 </style>
 
 ```js
@@ -274,6 +279,7 @@ const stats = Array.from(SOURCES, ([key, name]) => {
     dayCount: days.length ? days.filter((d) => d[cells] > 0).length : undefined,
     all,
     allPerDay: d3.mean(days, (d) => d.sampled_cells),
+    flaggedDayCount: measuresPCR(key) && days.length ? days.filter((d) => d.flagged_cells > 0).length : undefined,
     flagged: total("flagged_cells"),
     flaggedPerDay: d3.mean(days, (d) => d.flagged_cells),
     pcrRate: measuresPCR(key) && all >= 100
@@ -343,28 +349,27 @@ ${period}
 ```js
 const sourceName = (name) => d3.create("span").classed("current-source", name === SOURCES.get(source)).text(name).node();
 
-display(Inputs.table(stats.filter((d) => measuresPCR(d.key)), {
-  columns: ["source", "dayCount", "all", "allPerDay", "flagged", "flaggedPerDay", "pcrRate"],
-  header: {
-    source: "Source",
-    dayCount: "Days",
-    all: "Total",
-    allPerDay: "Per day",
-    flagged: "PCR",
-    flaggedPerDay: "Per day",
-    pcrRate: html`<abbr title="Weighted by flight distance for IAGOS and by sample count for GRUAN">PCR rate*</abbr>`,
-  },
-  format: {
-    source: sourceName,
-    all: d3.format(","),
-    allPerDay: d3.format(",.1~f"),
-    flagged: d3.format(","),
-    flaggedPerDay: d3.format(",.1~f"),
-    pcrRate: d3.format(".1%"),
-  },
-  select: false,
-  layout: "auto"
-}));
+const count = d3.format(",");
+const daily = d3.format(",.1~f");
+const cell = (value, format = count, divide = "") => html`<td class="${divide}">${value == null ? "" : format(value)}</td>`;
+
+display(html`<table class="coverage">
+  <thead>
+    <tr><th></th><th class="group divide" colspan="3"><div>All grid cells</div></th><th class="group divide" colspan="4"><div>PCR grid cells</div></th></tr>
+    <tr>
+      <th>Source</th>
+      <th class="divide">Days</th><th>Total</th><th>Per day</th>
+      <th class="divide">Days</th><th>Total</th><th>Per day</th>
+      <th><abbr title="Weighted by flight distance for IAGOS and by sample count for GRUAN">PCR rate*</abbr></th>
+    </tr>
+  </thead>
+  <tbody>${stats.filter((d) => measuresPCR(d.key)).map((d) => html`<tr>
+    <td>${sourceName(d.source)}</td>
+    ${cell(d.dayCount, count, "divide")}${cell(d.all)}${cell(d.allPerDay, daily)}
+    ${cell(d.flaggedDayCount, count, "divide")}${cell(d.flagged)}${cell(d.flaggedPerDay, daily)}
+    ${cell(d.pcrRate, d3.format(".1%"))}
+  </tr>`)}</tbody>
+</table>`);
 ```
 
 <div class="small" style="margin-bottom: 1.5rem;">* PCR rate is weighted by flight distance for IAGOS and by sample count for GRUAN.</div>
@@ -372,11 +377,11 @@ display(Inputs.table(stats.filter((d) => measuresPCR(d.key)), {
 ### Grid cells with satellite attributions
 
 ```js
-display(Inputs.table(stats.filter((d) => !measuresPCR(d.key)), {
-  columns: ["source", "dayCount", "flagged", "flaggedPerDay"],
-  header: {source: "Source", dayCount: "Days", flagged: "Total", flaggedPerDay: "Per day"},
-  format: {source: sourceName, flagged: d3.format(","), flaggedPerDay: d3.format(",.1~f")},
-  select: false,
-  layout: "auto",
-}));
+display(html`<table class="coverage">
+  <thead><tr><th>Source</th><th>Days</th><th>Total</th><th>Per day</th></tr></thead>
+  <tbody>${stats.filter((d) => !measuresPCR(d.key)).map((d) => html`<tr>
+    <td>${sourceName(d.source)}</td>
+    ${cell(d.dayCount)}${cell(d.flagged)}${cell(d.flaggedPerDay, daily)}
+  </tr>`)}</tbody>
+</table>`);
 ```

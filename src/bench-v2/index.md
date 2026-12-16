@@ -564,6 +564,33 @@ const curveMarks = (curve) => {
   ];
 };
 
+const tipMarks = (curve) => {
+    const data = curveData(curve);
+    return [
+      Plot.tip(data, Plot.pointer({
+        x: (d) => d.penalty * 100,
+        y: (d) => d[`${curve.observations}_hit_rate`] * 100,
+        fontSize: 13,
+        title: (d) => {
+          const forecast = keyOf(FORECASTS, d.forecast);
+          if (d.buffer !== null) {
+              return `${forecast} (deterministic)\n${
+                d.buffer == 0 ? `As published` : `${d.buffer} grid cell buffer`
+              }`;
+          }
+          if (d.min_rhi !== null) {
+              return `${forecast} (deterministic)\n${
+                d.min_rhi == 1.0 ? `As published` : `RHi > ${(100.0 * d.min_rhi).toFixed(0)}%`
+              }`;
+          }
+          if (d.min_ppcr !== null) {
+              return `${forecast} (probabilistic)\nProbability > ${(100.0 * d.min_ppcr).toFixed(1)}%`;
+          }
+        },
+      }))
+    ];
+};
+
 const ciMarks = (curve) => {
   if (hideCi) return [];
   const data  = curveData(curve);
@@ -671,6 +698,7 @@ const marks = [
   ...rateMarks(),
   ...curves.map(ciMarks),
   ...curves.map(curveMarks),
+  ...curves.flatMap(tipMarks),
   ...legendEntries.map(legendMarks),
 ];
 

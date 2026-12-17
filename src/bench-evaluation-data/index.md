@@ -1,5 +1,5 @@
 ---
-title: ContrailBench observations
+title: ContrailBench Evaluation Datasets
 ---
 
 <style>
@@ -333,11 +333,7 @@ const stats = Array.from(SOURCES, ([key, name]) => {
 });
 ```
 
-# ContrailBench
-
-### `observations`
-
-Where and when the observations used in ContrailBench were made
+# ContrailBench Evaluation Datasets
 
 ```js
 const segmented = (input) => (input.classList.add("segmented"), input);

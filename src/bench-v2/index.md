@@ -272,7 +272,7 @@ const uncertain = (d, o) => (
     d[`${o}_hit_rate_upper`] == null ||
     d[`${o}_hit_rate_upper`] - d[`${o}_hit_rate_lower`] >= 0.5
 );
-const omit = (d, o) => o.startsWith("imperial") && d.region == "north_atlantic";
+const omit = (d, o) => o.startsWith("imperial") && d.region == "global";
 const available = new Set(
   allData.flatMap((d) =>
     [...OBSERVATIONS.values()]
